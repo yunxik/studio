@@ -3,36 +3,60 @@
 import {ai} from '../genkit';
 import {z} from 'zod';
 
-const messageSchema = z.object({
-  id: z.string().optional(),
-  timestamp: z.string().optional(),
-  role: z.enum(['user', 'assistant']),
-  content: z.string(),
+const API_URL = "https://api.stack-ai.com/inference/v0/run/98101235-0cb1-444b-9e13-633f524ce17c/68a568a0bc6ecbd6acead5c6";
+const headers = {
+  'Authorization': 'Bearer cefe67fe-d89d-4d07-8605-b844fdd1804a',
+  'Content-Type': 'application/json'
+};
+
+const chatInputSchema = z.object({
+  history: z.array(z.object({
+    role: z.enum(['user', 'assistant']),
+    content: z.string(),
+  })),
 });
 
 export const chat = ai.defineFlow(
   {
     name: 'chat',
-    inputSchema: z.object({
-      history: z.array(messageSchema),
-    }),
+    inputSchema: chatInputSchema,
     outputSchema: z.string(),
-    stream: true,
   },
   async ({history}) => {
-    const model = ai.model;
-    const prompt = `You are a helpful and friendly AI assistant named GradientChat. Keep your responses concise and conversational.
+    const userMessage = history[history.length - 1]?.content || '';
     
-    Conversation history:
-    ${history.map(m => `${m.role}: ${m.content}`).join('\n')}
-    assistant:`;
+    const payload = {
+      "user_id": "0001",
+      "in-0": userMessage
+    };
 
-    const {stream} = await ai.generate({
-      prompt,
-      model: model!,
-      stream: true,
-    });
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(payload)
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`API request failed with status ${response.status}: ${errorText}`);
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+      
+      const result = await response.json();
+      // The API response seems to have the output in `outputs['out-0']`
+      const output = result?.outputs?.['out-0'];
+      
+      if (typeof output === 'string') {
+        return output;
+      }
+      
+      // Fallback if the structure is different
+      return JSON.stringify(result);
 
-    return stream;
+    } catch (error) {
+      console.error("Error calling Stack AI API:", error);
+      return "Sorry, I encountered an error while trying to respond.";
+    }
   }
 );
