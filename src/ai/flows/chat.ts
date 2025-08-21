@@ -41,6 +41,7 @@ export const chat = ai.defineFlow(
         return output;
       }
       
+      // If the output isn't a string, stringify the whole result for debugging.
       return JSON.stringify(result);
 
     } catch (error) {

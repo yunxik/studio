@@ -69,6 +69,11 @@ export function ChatLayout() {
     
     try {
       const fullResponse = await getAiChatResponse(content);
+
+      if (typeof fullResponse !== 'string') {
+        console.error("Unexpected response type from AI:", fullResponse);
+        throw new Error("Invalid response from AI");
+      }
       
        setMessages((prev) =>
           prev.map((msg) =>
@@ -85,6 +90,7 @@ export function ChatLayout() {
         title: "Error",
         description: "Failed to get a response from the AI.",
       });
+      // Remove the "typing" message on error
       setMessages((prev) => prev.filter((msg) => msg.id !== assistantTypingMessage.id)); 
     } finally {
       setIsLoading(false);
