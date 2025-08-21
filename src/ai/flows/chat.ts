@@ -9,22 +9,13 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-const chatInputSchema = z.object({
-  history: z.array(z.object({
-    role: z.enum(['user', 'assistant']),
-    content: z.string(),
-  })),
-});
-
 export const chat = ai.defineFlow(
   {
     name: 'chat',
-    inputSchema: chatInputSchema,
+    inputSchema: z.string(),
     outputSchema: z.string(),
   },
-  async ({history}) => {
-    const userMessage = history[history.length - 1]?.content || '';
-    
+  async (userMessage) => {
     const payload = {
       "user_id": "0001",
       "in-0": userMessage
@@ -44,14 +35,12 @@ export const chat = ai.defineFlow(
       }
       
       const result = await response.json();
-      // The API response seems to have the output in `outputs['out-0']`
       const output = result?.outputs?.['out-0'];
       
       if (typeof output === 'string') {
         return output;
       }
       
-      // Fallback if the structure is different
       return JSON.stringify(result);
 
     } catch (error) {

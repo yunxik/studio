@@ -65,13 +65,10 @@ export function ChatLayout() {
         timestamp: ''
     }
     
-    const messagesWithUser = [...messages, userMessage];
-    const messagesWithTyping = [...messagesWithUser, assistantTypingMessage];
-    setMessages(messagesWithTyping);
+    setMessages((prev) => [...prev, userMessage, assistantTypingMessage]);
     
     try {
-      const historyForAI = messagesWithUser.map(({ id, timestamp, ...rest }) => rest);
-      const fullResponse = await getAiChatResponse(historyForAI);
+      const fullResponse = await getAiChatResponse(content);
       
        setMessages((prev) =>
           prev.map((msg) =>
@@ -88,7 +85,7 @@ export function ChatLayout() {
         title: "Error",
         description: "Failed to get a response from the AI.",
       });
-      setMessages(messagesWithUser); // Revert to messages before typing bubble
+      setMessages((prev) => prev.filter((msg) => msg.id !== assistantTypingMessage.id)); 
     } finally {
       setIsLoading(false);
     }
