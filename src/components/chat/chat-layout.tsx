@@ -48,8 +48,9 @@ export function ChatLayout() {
 
   useEffect(() => {
     if (useWallpaper) {
-      import("twallpaper").then(({ twallpaper: initWallpaper }) => {
-        if (!wallpaperRef.current) {
+      import("twallpaper").then((module) => {
+        const initWallpaper = module.twallpaper;
+        if (!wallpaperRef.current && typeof initWallpaper === 'function') {
           wallpaperRef.current = initWallpaper(document.body, {
             colors: [
               "#4A90E2", 
