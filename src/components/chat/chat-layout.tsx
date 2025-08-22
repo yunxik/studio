@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import type { twallpaper } from "twallpaper";
+import { twallpaper } from "@/lib/twallpaper";
 import { Message } from "@/types";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
@@ -48,37 +48,32 @@ export function ChatLayout() {
 
   useEffect(() => {
     if (useWallpaper) {
-      import("twallpaper").then((module) => {
-        const initWallpaper = module.twallpaper;
-        if (!wallpaperRef.current && typeof initWallpaper === 'function') {
-          wallpaperRef.current = initWallpaper(document.body, {
-            colors: [
-              "#4A90E2", 
-              "#34B7BF", 
-              "#1E3A8A",
-              "#FFFFFF"
-            ],
-            pattern: {
-              type: 'image',
-              image: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=2070&auto=format&fit=crop',
-              width: 25,
-              height: 25,
-              x: 0,
-              y: 0
+      if (!wallpaperRef.current) {
+        wallpaperRef.current = twallpaper(document.body, {
+          colors: [
+            "#4A90E2", 
+            "#34B7BF", 
+            "#1E3A8A",
+            "#FFFFFF"
+          ],
+          pattern: {
+            type: 'image',
+            options: {
+              scale: 1,
             },
-            animate: {
-              name: 'fade',
-              duration: 2,
-              easing: 'ease-in-out',
-              delay: 0,
-              iteration: 'infinite',
-              direction: 'alternate',
-              fillMode: 'forwards'
-            }
-          });
-          document.body.classList.add('wallpaper-active');
-        }
-      });
+          },
+          image: {
+            source: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=2070&auto=format&fit=crop',
+            width: 25,
+            height: 25
+          },
+          animate: {
+            name: 'fade',
+            direction: 'alternate',
+          }
+        });
+        document.body.classList.add('wallpaper-active');
+      }
     } else if (wallpaperRef.current) {
       wallpaperRef.current.destroy();
       wallpaperRef.current = null;
