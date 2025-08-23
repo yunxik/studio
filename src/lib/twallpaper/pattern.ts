@@ -66,6 +66,7 @@ export const twallpaper = (
       if (!source) return;
 
       let img = new Image()
+      img.crossOrigin = 'anonymous'; // Fix for tainted canvas
       img.src = source as string
       
       try {
