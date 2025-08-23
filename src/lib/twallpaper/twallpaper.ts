@@ -281,16 +281,16 @@ export class TWallpaper {
       this.hctx = this.hc.getContext('2d')!
     }
 
+    if (!this.container.classList.contains('tw-wrap')) {
+      this.container.classList.add('tw-wrap')
+    }
+
     this.canvas = document.createElement('canvas')
     this.canvas.classList.add('tw-canvas')
     this.canvas.width = this.width
     this.canvas.height = this.height
     this.ctx = this.canvas.getContext('2d')!
     this.container.appendChild(this.canvas)
-
-    if (!this.container.classList.contains('tw-wrap')) {
-      this.container.classList.add('tw-wrap')
-    }
 
     if (this.options.pattern) {
       this.pattern = document.createElement('div')
@@ -311,13 +311,11 @@ export class TWallpaper {
    * Dispose wallpaper
    */
   dispose(): void {
-    if (this.hc) {
-      if (this.interval) clearInterval(this.interval!)
-      this.interval = null
-      this.animate(false)
-      this.canvas?.remove()
-      this.pattern?.remove()
-    }
+    if (this.interval) clearInterval(this.interval!)
+    this.interval = null
+    this.animate(false)
+    this.canvas?.remove()
+    this.pattern?.remove()
   }
 
   /**

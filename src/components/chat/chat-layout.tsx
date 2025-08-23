@@ -77,9 +77,9 @@ export function ChatLayout() {
   useEffect(() => {
     if (useWallpaper && wallpaperContainerRef.current) {
       if (!wallpaperRef.current) {
-        wallpaperRef.current = new TWallpaper(wallpaperContainerRef.current, wallpaperOptions);
+        wallpaperRef.current = new TWallpaper(wallpaperContainerRef.current);
       }
-      wallpaperRef.current.init();
+      wallpaperRef.current.init(wallpaperOptions);
     } else if (wallpaperRef.current) {
       wallpaperRef.current.dispose();
       wallpaperRef.current = null;
@@ -97,17 +97,17 @@ export function ChatLayout() {
       }
     };
   }, [useWallpaper]);
-
+  
   useEffect(() => {
     if (useWallpaper && wallpaperRef.current) {
-      wallpaperRef.current.updateTails(wallpaperOptions.tails);
-      wallpaperRef.current.updateFrametime(wallpaperOptions.fps);
-      wallpaperRef.current.updateColors(wallpaperOptions.colors);
-      if (wallpaperOptions.pattern) {
-        wallpaperRef.current.updatePattern(wallpaperOptions.pattern);
-      }
-      wallpaperRef.current.animate(wallpaperOptions.animate ?? true);
-      wallpaperRef.current.scrollAnimate(wallpaperOptions.scrollAnimate ?? false);
+        wallpaperRef.current.updateTails(wallpaperOptions.tails);
+        wallpaperRef.current.updateFrametime(wallpaperOptions.fps);
+        wallpaperRef.current.updateColors(wallpaperOptions.colors);
+        if (wallpaperOptions.pattern) {
+          wallpaperRef.current.updatePattern(wallpaperOptions.pattern);
+        }
+        wallpaperRef.current.animate(wallpaperOptions.animate ?? true);
+        wallpaperRef.current.scrollAnimate(wallpaperOptions.scrollAnimate ?? false);
     }
   }, [wallpaperOptions, useWallpaper]);
 
@@ -197,7 +197,7 @@ export function ChatLayout() {
         wallpaperOptions={wallpaperOptions}
         onWallpaperOptionsChange={setWallpaperOptions}
       />
-      <div ref={wallpaperContainerRef} className="absolute inset-0 -z-10" />
+      <div ref={wallpaperContainerRef} />
       <div className="relative flex flex-col h-full bg-background/80 backdrop-blur-sm transition-colors duration-300">
         <header className="flex items-center justify-between p-4 border-b shrink-0 bg-transparent sticky top-0 z-10">
           <div className="flex items-center gap-3">
