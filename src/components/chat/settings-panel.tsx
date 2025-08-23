@@ -59,12 +59,16 @@ export function SettingsPanel({
 }: SettingsPanelProps) {
 
   const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
-    onWallpaperOptionsChange({ ...wallpaperOptions, [key]: value });
+    const newOptions = { ...wallpaperOptions, [key]: value };
+    onWallpaperOptionsChange(newOptions);
+    if (document.documentElement.classList.contains('light')) {
+       localStorage.setItem("wallpaperOptions", JSON.stringify(newOptions));
+    }
   };
   
   const handlePatternOptionChange = <K extends keyof PatternOptions>(key: K, value: PatternOptions[K]) => {
     const pattern = { ...wallpaperOptions.pattern, [key]: value };
-    onWallpaperOptionsChange({ ...wallpaperOptions, pattern });
+    handleOptionChange('pattern', pattern);
   };
   
   const handleColorChange = (index: number, value: string) => {
@@ -75,6 +79,11 @@ export function SettingsPanel({
 
   const handleColorPresetChange = (colors: string[]) => {
     handleOptionChange('colors', colors);
+  }
+  
+  const handleUseWallpaperChange = (checked: boolean) => {
+    onUseWallpaperChange(checked);
+    localStorage.setItem("useWallpaper", String(checked));
   }
 
   return (
@@ -98,7 +107,7 @@ export function SettingsPanel({
               <Switch
                 id="wallpaper-switch"
                 checked={useWallpaper}
-                onCheckedChange={onUseWallpaperChange}
+                onCheckedChange={handleUseWallpaperChange}
               />
             </div>
             

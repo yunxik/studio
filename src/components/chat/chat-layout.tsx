@@ -21,15 +21,15 @@ export function ChatLayout() {
   
   const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaperOptions>({
     colors: [
-      '#4A90E2', 
-      '#34B7BF', 
-      '#1E3A8A',
-      '#FFFFFF'
+      '#fbd9e6',
+      '#fb9ae5',
+      '#d5f7ff',
+      '#73caff'
     ],
     pattern: {
       image: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/paris.svg',
-      size: '150px',
-      opacity: 0.25,
+      size: '420px',
+      opacity: 1,
       blur: 0,
       mask: false
     },
@@ -60,15 +60,31 @@ export function ChatLayout() {
 
     const savedTheme = localStorage.getItem("theme") || "light";
     setTheme(savedTheme);
-    if (savedTheme === "dark") {
-      document.documentElement.classList.add("dark");
+    document.documentElement.classList.toggle("dark", savedTheme === "dark");
+
+    const savedWallpaper = localStorage.getItem("useWallpaper");
+    if (savedWallpaper) {
+      setUseWallpaper(savedWallpaper === "true");
     }
 
-    const savedWallpaper = localStorage.getItem("useWallpaper") === "true";
-    setUseWallpaper(savedWallpaper);
     const savedOptions = localStorage.getItem("wallpaperOptions");
     if (savedOptions) {
-      setWallpaperOptions(JSON.parse(savedOptions));
+        const parsedOptions = JSON.parse(savedOptions);
+        if (savedTheme === 'dark') {
+            parsedOptions.pattern.mask = true;
+            parsedOptions.pattern.opacity = 0.4;
+        }
+        setWallpaperOptions(parsedOptions);
+    } else if (savedTheme === 'dark') {
+        // Apply dark mode settings to initial default state if no options are saved
+        setWallpaperOptions(prev => ({
+            ...prev,
+            pattern: {
+                ...prev.pattern!,
+                mask: true,
+                opacity: 0.4,
+            }
+        }));
     }
 
   }, []);
@@ -85,8 +101,10 @@ export function ChatLayout() {
     }
     
     localStorage.setItem("useWallpaper", String(useWallpaper));
-    if (useWallpaper) {
-      localStorage.setItem("wallpaperOptions", JSON.stringify(wallpaperOptions));
+    
+    // Only save options if not in dark mode to preserve user's light-mode opacity
+    if (theme === 'light') {
+       localStorage.setItem("wallpaperOptions", JSON.stringify(wallpaperOptions));
     }
 
     return () => {
@@ -115,7 +133,33 @@ export function ChatLayout() {
     const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
-    document.documentElement.classList.toggle("dark");
+    document.documentElement.classList.toggle("dark", newTheme === "dark");
+
+    setWallpaperOptions(currentOptions => {
+      const newPattern = { ...currentOptions.pattern! };
+      if (newTheme === 'dark') {
+        newPattern.mask = true;
+        newPattern.opacity = 0.4;
+      } else {
+        // Revert to saved or default light-mode options
+        const savedOptions = localStorage.getItem("wallpaperOptions");
+        if (savedOptions) {
+          return JSON.parse(savedOptions);
+        }
+        // Fallback to initial defaults if nothing is saved
+        return {
+          ...currentOptions,
+          pattern: {
+            image: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/paris.svg',
+            size: '420px',
+            opacity: 1,
+            blur: 0,
+            mask: false
+          }
+        };
+      }
+      return { ...currentOptions, pattern: newPattern };
+    });
   };
 
   const scrollToBottom = () => {
@@ -188,7 +232,7 @@ export function ChatLayout() {
 
   return (
     <>
-      <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10" />
+      <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10 pointer-events-none" />
       <SettingsPanel
         isOpen={isSettingsOpen}
         onOpenChange={setIsSettingsOpen}
