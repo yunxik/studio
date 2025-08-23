@@ -313,6 +313,7 @@ export class TWallpaper {
     this.animate(false)
     this.canvas?.remove()
     this.pattern?.remove()
+    this.pattern = null
   }
 
   /**
@@ -343,13 +344,15 @@ export class TWallpaper {
     if (!this.container) return
   
     if (pattern.image && !this.pattern) {
-      this.pattern = document.createElement('div')
-      this.pattern.classList.add('tw-pattern')
-      this.container.appendChild(this.pattern)
+      this.pattern = document.createElement('div');
+      this.pattern.classList.add('tw-pattern');
+      this.container.appendChild(this.pattern);
     } else if (!pattern.image && this.pattern) {
-      this.pattern.remove()
-      this.pattern = null
+      this.pattern.remove();
+      this.pattern = null;
     }
+
+    if (!this.pattern) return;
 
     const {
       size = 'auto',
