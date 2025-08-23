@@ -39,12 +39,11 @@ export function ChatLayout() {
     tails: 90
   });
   
-  const [useWallpaper, setUseWallpaper] = useState(false);
+  const [useWallpaper, setUseWallpaper] = useState(true);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const wallpaperRef = useRef<TWallpaper | null>(null);
   const wallpaperContainerRef = useRef<HTMLDivElement>(null);
-
 
   useEffect(() => {
     setMessages([
@@ -189,7 +188,7 @@ export function ChatLayout() {
 
   return (
     <>
-      <div ref={wallpaperContainerRef} />
+      <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10" />
       <SettingsPanel
         isOpen={isSettingsOpen}
         onOpenChange={setIsSettingsOpen}
@@ -198,7 +197,7 @@ export function ChatLayout() {
         wallpaperOptions={wallpaperOptions}
         onWallpaperOptionsChange={setWallpaperOptions}
       />
-      <div className="relative flex flex-col h-full bg-background/80 transition-colors duration-300">
+      <div className="relative flex flex-col h-full bg-transparent transition-colors duration-300">
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-gradient-to-br from-blue-500 to-purple-600">
