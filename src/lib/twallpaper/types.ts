@@ -29,7 +29,7 @@ export type TWallpaperPatternOptions = Partial<{
 }>
 
 export type TWallpaperAnimate = Partial<{
-  name: 'pulse' | 'rotate' | 'move' | 'none'
+  name: 'pulse' | 'rotate' | 'move' | 'fade' | 'none'
   duration: number
   easing: string
   delay: number

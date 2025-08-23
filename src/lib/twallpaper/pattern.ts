@@ -63,12 +63,16 @@ export const twallpaper = (
       const width = isNum(pwidth) ? pwidth : size
       const height = isNum(pheight) ? pheight : size
 
+      if (!source) return;
+
       let img = new Image()
       img.src = source as string
       
-      img.onload = () => {
+      try {
         ctx.scale(scale, scale)
         ctx.drawImage(img, 0, 0, width, height)
+      } catch (e) {
+        console.error("Failed to draw image", e);
       }
     },
     'none': () => {}
@@ -121,7 +125,7 @@ export const twallpaper = (
     let {
       name,
       direction
-    } = animate
+    } = animate || {};
 
     const animations: any = {
       'pulse': () => {
@@ -140,10 +144,11 @@ export const twallpaper = (
         x += 1
         y += 1
       },
+      'fade': () => {},
       'none': () => {}
     }
 
-    if (isDef(animations[name])) {
+    if (name && isDef(animations[name])) {
       animations[name]()
     }
   }

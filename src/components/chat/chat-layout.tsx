@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { twallpaper } from "@/lib/twallpaper";
+import type { TWallpaper } from "@/lib/twallpaper/types";
 import { Message } from "@/types";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
@@ -18,6 +19,30 @@ export function ChatLayout() {
   const [theme, setTheme] = useState("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [useWallpaper, setUseWallpaper] = useState(false);
+  const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaper>({
+    colors: [
+      "#4A90E2", 
+      "#34B7BF", 
+      "#1E3A8A",
+      "#FFFFFF"
+    ],
+    pattern: {
+      type: 'image',
+      options: {
+        scale: 1,
+        size: 30,
+      },
+    },
+    image: {
+      source: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=2070&auto=format&fit=crop',
+      width: 25,
+      height: 25
+    },
+    animate: {
+      name: 'fade',
+      direction: 'alternate',
+    }
+  });
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const wallpaperRef = useRef<ReturnType<typeof twallpaper> | null>(null);
@@ -43,37 +68,20 @@ export function ChatLayout() {
 
     const savedWallpaper = localStorage.getItem("useWallpaper") === "true";
     setUseWallpaper(savedWallpaper);
+    const savedOptions = localStorage.getItem("wallpaperOptions");
+    if (savedOptions) {
+      setWallpaperOptions(JSON.parse(savedOptions));
+    }
 
   }, []);
 
   useEffect(() => {
     if (useWallpaper) {
-      if (!wallpaperRef.current) {
-        wallpaperRef.current = twallpaper(document.body, {
-          colors: [
-            "#4A90E2", 
-            "#34B7BF", 
-            "#1E3A8A",
-            "#FFFFFF"
-          ],
-          pattern: {
-            type: 'image',
-            options: {
-              scale: 1,
-            },
-          },
-          image: {
-            source: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=2070&auto=format&fit=crop',
-            width: 25,
-            height: 25
-          },
-          animate: {
-            name: 'fade',
-            direction: 'alternate',
-          }
-        });
-        document.body.classList.add('wallpaper-active');
+      if (wallpaperRef.current) {
+        wallpaperRef.current.destroy();
       }
+      wallpaperRef.current = twallpaper(document.body, wallpaperOptions);
+      document.body.classList.add('wallpaper-active');
     } else if (wallpaperRef.current) {
       wallpaperRef.current.destroy();
       wallpaperRef.current = null;
@@ -81,6 +89,9 @@ export function ChatLayout() {
     }
     
     localStorage.setItem("useWallpaper", String(useWallpaper));
+    if (useWallpaper) {
+      localStorage.setItem("wallpaperOptions", JSON.stringify(wallpaperOptions));
+    }
 
     return () => {
       if (wallpaperRef.current) {
@@ -89,7 +100,7 @@ export function ChatLayout() {
         document.body.classList.remove('wallpaper-active');
       }
     };
-  }, [useWallpaper]);
+  }, [useWallpaper, wallpaperOptions]);
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
@@ -173,6 +184,8 @@ export function ChatLayout() {
         onOpenChange={setIsSettingsOpen}
         useWallpaper={useWallpaper}
         onUseWallpaperChange={setUseWallpaper}
+        wallpaperOptions={wallpaperOptions}
+        onWallpaperOptionsChange={setWallpaperOptions}
       />
       <div className="flex flex-col h-full bg-background transition-colors duration-300">
         <header className="flex items-center justify-between p-4 border-b shrink-0 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
