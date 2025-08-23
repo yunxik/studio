@@ -43,6 +43,8 @@ export function ChatLayout() {
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const wallpaperRef = useRef<TWallpaper | null>(null);
+  const wallpaperContainerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     setMessages([
@@ -73,17 +75,14 @@ export function ChatLayout() {
   }, []);
 
   useEffect(() => {
-    if (useWallpaper) {
+    if (useWallpaper && wallpaperContainerRef.current) {
       if (!wallpaperRef.current) {
-        wallpaperRef.current = new TWallpaper(document.body, wallpaperOptions);
+        wallpaperRef.current = new TWallpaper(wallpaperContainerRef.current, wallpaperOptions);
       }
       wallpaperRef.current.init();
-      document.body.classList.add('wallpaper-active');
-
     } else if (wallpaperRef.current) {
       wallpaperRef.current.dispose();
       wallpaperRef.current = null;
-      document.body.classList.remove('wallpaper-active');
     }
     
     localStorage.setItem("useWallpaper", String(useWallpaper));
@@ -95,7 +94,6 @@ export function ChatLayout() {
       if (wallpaperRef.current) {
         wallpaperRef.current.dispose();
         wallpaperRef.current = null;
-        document.body.classList.remove('wallpaper-active');
       }
     };
   }, [useWallpaper]);
@@ -199,8 +197,9 @@ export function ChatLayout() {
         wallpaperOptions={wallpaperOptions}
         onWallpaperOptionsChange={setWallpaperOptions}
       />
-      <div className="flex flex-col h-full bg-background transition-colors duration-300">
-        <header className="flex items-center justify-between p-4 border-b shrink-0 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
+      <div ref={wallpaperContainerRef} className="absolute inset-0 -z-10" />
+      <div className="relative flex flex-col h-full bg-background/80 backdrop-blur-sm transition-colors duration-300">
+        <header className="flex items-center justify-between p-4 border-b shrink-0 bg-transparent sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-gradient-to-br from-blue-500 to-purple-600">
               <Bot className="h-6 w-6 text-white" />
@@ -235,7 +234,7 @@ export function ChatLayout() {
           <div ref={messagesEndRef} />
         </main>
 
-        <footer className="border-t bg-card/80 backdrop-blur-sm sticky bottom-0">
+        <footer className="border-t bg-transparent sticky bottom-0">
           <div className="max-w-3xl mx-auto py-3">
             <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
           </div>
