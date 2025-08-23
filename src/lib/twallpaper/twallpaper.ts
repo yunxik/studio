@@ -14,7 +14,7 @@ export class TWallpaper {
   private tail = 0
   private tails: number // 90
   private scrollTails = 50
-  private timestamp: number = 0
+  private timestamp: number
   private frametime: number // 1000 / 15
   private scrollDelta = 0
   private scrollTicking = false
@@ -24,24 +24,21 @@ export class TWallpaper {
   private positions = positions
   private phases = positions.length
 
-  private interval: ReturnType<typeof setInterval> | null = null
-  private raf: ReturnType<typeof requestAnimationFrame> | null = null
+  private interval: ReturnType<typeof setInterval> | null
+  private raf: ReturnType<typeof requestAnimationFrame> | null
   private wheel: (event: WheelEvent) => void
 
-  private hc: HTMLCanvasElement | null = null
-  private hctx: CanvasRenderingContext2D | null = null
-  private canvas: HTMLCanvasElement | null = null
-  private ctx: CanvasRenderingContext2D | null = null
-  private pattern: HTMLDivElement | null = null
+  private hc: HTMLCanvasElement
+  private hctx: CanvasRenderingContext2D
+  private canvas: HTMLCanvasElement
+  private ctx: CanvasRenderingContext2D
+  private pattern: HTMLDivElement | null
 
   constructor(
     private container?: HTMLElement,
     private options?: TWallpaperOptions
   ) {
     this.wheel = this.onWheel.bind(this)
-    if (typeof window !== 'undefined') {
-      ;(window as any).twallpaper = this
-    }
   }
 
   private getPositions(shift: number): Position[] {
@@ -151,7 +148,7 @@ export class TWallpaper {
       const id = this.frames.shift()!
       this.drawImageData(id)
     } else {
-      if (this.interval) clearInterval(this.interval)
+      clearInterval(this.interval!)
       this.interval = null
 
       if (callback) {
@@ -161,7 +158,7 @@ export class TWallpaper {
   }
 
   private getGradientImageData(positions: Position[]): ImageData {
-    const id = this.hctx!.createImageData(this.width, this.height)
+    const id = this.hctx.createImageData(this.width, this.height)
     const pixels = id.data
     let offset = 0
 
@@ -233,8 +230,8 @@ export class TWallpaper {
   }
 
   private drawImageData(id: ImageData): void {
-    this.hctx!.putImageData(id, 0, 0)
-    this.ctx!.drawImage(this.hc!, 0, 0, this.width, this.height)
+    this.hctx.putImageData(id, 0, 0)
+    this.ctx.drawImage(this.hc, 0, 0, this.width, this.height)
   }
 
   private drawGradient(): void {
@@ -281,10 +278,6 @@ export class TWallpaper {
       this.hctx = this.hc.getContext('2d')!
     }
 
-    if (!this.container.classList.contains('tw-wrap')) {
-      this.container.classList.add('tw-wrap')
-    }
-
     this.canvas = document.createElement('canvas')
     this.canvas.classList.add('tw-canvas')
     this.canvas.width = this.width
@@ -292,8 +285,15 @@ export class TWallpaper {
     this.ctx = this.canvas.getContext('2d')!
     this.container.appendChild(this.canvas)
 
+    if (!this.container.classList.contains('tw-wrap')) {
+      this.container.classList.add('tw-wrap')
+    }
+
     if (this.options.pattern) {
+      this.pattern = document.createElement('div')
+      this.pattern.classList.add('tw-pattern')
       this.updatePattern(this.options.pattern)
+      this.container.appendChild(this.pattern)
     }
 
     this.animate(this.options.animate)
@@ -308,12 +308,15 @@ export class TWallpaper {
    * Dispose wallpaper
    */
   dispose(): void {
-    if (this.interval) clearInterval(this.interval!)
-    this.interval = null
-    this.animate(false)
-    this.canvas?.remove()
-    this.pattern?.remove()
-    this.pattern = null
+    if (this.hc) {
+      clearInterval(this.interval!)
+      this.interval = null
+      this.animate(false)
+      this.canvas.remove()
+      this.pattern?.remove()
+      this.hc.remove()
+      this.frames = []
+    }
   }
 
   /**
@@ -341,18 +344,7 @@ export class TWallpaper {
    * @param pattern pattern options
    */
   updatePattern(pattern: PatternOptions): void {
-    if (!this.container) return
-  
-    if (pattern.image && !this.pattern) {
-      this.pattern = document.createElement('div');
-      this.pattern.classList.add('tw-pattern');
-      this.container.appendChild(this.pattern);
-    } else if (!pattern.image && this.pattern) {
-      this.pattern.remove();
-      this.pattern = null;
-    }
-
-    if (!this.pattern) return;
+    if (!this.pattern || !this.container) return
 
     const {
       size = 'auto',
@@ -375,9 +367,9 @@ export class TWallpaper {
     }
 
     if (mask) {
-      this.canvas?.classList.add('tw-mask')
+      this.canvas.classList.add('tw-mask')
     } else {
-      this.canvas?.classList.remove('tw-mask')
+      this.canvas.classList.remove('tw-mask')
     }
   }
 
@@ -412,7 +404,7 @@ export class TWallpaper {
    * @param callback execution `toNextPosition` is finished
    */
   toNextPosition(callback?: () => void): void {
-    if (this.interval) clearInterval(this.interval)
+    clearInterval(this.interval!)
     this.animate(false)
     this.frames = []
 
@@ -465,7 +457,6 @@ export class TWallpaper {
    */
   animate(start = true): void {
     if (start) {
-      this.timestamp = +Date.now()
       this.doAnimate()
     } else if (this.raf) {
       cancelAnimationFrame(this.raf)
