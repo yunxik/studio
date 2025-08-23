@@ -293,10 +293,7 @@ export class TWallpaper {
     this.container.appendChild(this.canvas)
 
     if (this.options.pattern) {
-      this.pattern = document.createElement('div')
-      this.pattern.classList.add('tw-pattern')
       this.updatePattern(this.options.pattern)
-      this.container.appendChild(this.pattern)
     }
 
     this.animate(this.options.animate)
@@ -343,7 +340,16 @@ export class TWallpaper {
    * @param pattern pattern options
    */
   updatePattern(pattern: PatternOptions): void {
-    if (!this.pattern || !this.container) return
+    if (!this.container) return
+  
+    if (pattern.image && !this.pattern) {
+      this.pattern = document.createElement('div')
+      this.pattern.classList.add('tw-pattern')
+      this.container.appendChild(this.pattern)
+    } else if (!pattern.image && this.pattern) {
+      this.pattern.remove()
+      this.pattern = null
+    }
 
     const {
       size = 'auto',
