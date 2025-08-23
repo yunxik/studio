@@ -1,44 +1,28 @@
-export type TWallpaperOptions = {
-  colors: string[]
-  image: TWallpaperImage
-  pattern: TWallpaperPattern
-  animate: TWallpaperAnimate,
-  fps: number
-  onRender: (data: string) => void
-}
-
-export type TWallpaper = Partial<TWallpaperOptions>
-
-export type TWallpaperImage = Partial<{
-  source: string,
-  width: number
-  height: number
-}>
-
-export type TWallpaperPattern = Partial<{
-  type: 'dot' | 'plus' | 'line' | 'image' | 'none',
-  options: TWallpaperPatternOptions
-}>
-
-export type TWallpaperPatternOptions = Partial<{
-  size: number
-  scale: number
-  angle: number
+export interface Position {
   x: number
   y: number
-}>
+}
 
-export type TWallpaperAnimate = Partial<{
-  name: 'pulse' | 'rotate' | 'move' | 'fade' | 'none'
-  duration: number
-  easing: string
-  delay: number
-  iteration: string
-  direction: 'normal' | 'reverse' | 'alternate' | 'alternate-reverse'
-  fillMode: 'none' | 'forwards' | 'backwards' | 'both'
-}>
+export interface RgbColor {
+  r: number
+  g: number
+  b: number
+}
 
-export type TWallpaperGradient = {
-  color: string
-  stop: number
+export interface PatternOptions {
+  image?: string
+  mask?: boolean
+  background?: string
+  blur?: number
+  size?: string
+  opacity?: number
+}
+
+export interface TWallpaperOptions {
+  colors: string[]
+  fps?: number
+  tails?: number
+  animate?: boolean
+  scrollAnimate?: boolean
+  pattern?: PatternOptions
 }

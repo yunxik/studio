@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { twallpaper } from "@/lib/twallpaper";
-import type { TWallpaper } from "@/lib/twallpaper/types";
+import { TWallpaper } from "@/lib/twallpaper";
+import type { TWallpaperOptions } from "@/lib/twallpaper/types";
 import { Message } from "@/types";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
@@ -18,34 +18,31 @@ export function ChatLayout() {
   const [isLoading, setIsLoading] = useState(false);
   const [theme, setTheme] = useState("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [useWallpaper, setUseWallpaper] = useState(false);
-  const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaper>({
+  
+  const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaperOptions>({
     colors: [
-      "#4A90E2", 
-      "#34B7BF", 
-      "#1E3A8A",
-      "#FFFFFF"
+      '#4A90E2', 
+      '#34B7BF', 
+      '#1E3A8A',
+      '#FFFFFF'
     ],
     pattern: {
-      type: 'image',
-      options: {
-        scale: 1,
-        size: 30,
-      },
+      image: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/paris.svg',
+      size: '150px',
+      opacity: 0.25,
+      blur: 0,
+      mask: false
     },
-    image: {
-      source: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=2070&auto=format&fit=crop',
-      width: 25,
-      height: 25
-    },
-    animate: {
-      name: 'fade',
-      direction: 'alternate',
-    }
+    animate: true,
+    scrollAnimate: false,
+    fps: 30,
+    tails: 90
   });
   
+  const [useWallpaper, setUseWallpaper] = useState(false);
+  
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const wallpaperRef = useRef<ReturnType<typeof twallpaper> | null>(null);
+  const wallpaperRef = useRef<TWallpaper | null>(null);
 
   useEffect(() => {
     setMessages([
@@ -77,13 +74,14 @@ export function ChatLayout() {
 
   useEffect(() => {
     if (useWallpaper) {
-      if (wallpaperRef.current) {
-        wallpaperRef.current.destroy();
+      if (!wallpaperRef.current) {
+        wallpaperRef.current = new TWallpaper(document.body, wallpaperOptions);
       }
-      wallpaperRef.current = twallpaper(document.body, wallpaperOptions);
+      wallpaperRef.current.init();
       document.body.classList.add('wallpaper-active');
+
     } else if (wallpaperRef.current) {
-      wallpaperRef.current.destroy();
+      wallpaperRef.current.dispose();
       wallpaperRef.current = null;
       document.body.classList.remove('wallpaper-active');
     }
@@ -95,12 +93,26 @@ export function ChatLayout() {
 
     return () => {
       if (wallpaperRef.current) {
-        wallpaperRef.current.destroy();
+        wallpaperRef.current.dispose();
         wallpaperRef.current = null;
         document.body.classList.remove('wallpaper-active');
       }
     };
-  }, [useWallpaper, wallpaperOptions]);
+  }, [useWallpaper]);
+
+  useEffect(() => {
+    if (useWallpaper && wallpaperRef.current) {
+      wallpaperRef.current.updateTails(wallpaperOptions.tails);
+      wallpaperRef.current.updateFrametime(wallpaperOptions.fps);
+      wallpaperRef.current.updateColors(wallpaperOptions.colors);
+      if (wallpaperOptions.pattern) {
+        wallpaperRef.current.updatePattern(wallpaperOptions.pattern);
+      }
+      wallpaperRef.current.animate(wallpaperOptions.animate ?? true);
+      wallpaperRef.current.scrollAnimate(wallpaperOptions.scrollAnimate ?? false);
+    }
+  }, [wallpaperOptions, useWallpaper]);
+
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";

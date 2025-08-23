@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { TWallpaper } from "@/lib/twallpaper/types";
+import type { TWallpaperOptions, PatternOptions } from "@/lib/twallpaper/types";
 import {
   Select,
   SelectContent,
@@ -18,18 +18,35 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "../ui/scroll-area";
+import { Button } from "../ui/button";
 
-const ANIMATION_NAMES = ['pulse', 'rotate', 'move', 'fade', 'none'];
-const PATTERN_TYPES = ['dot', 'plus', 'line', 'image', 'none'];
-const ANIMATION_DIRECTIONS = ['normal', 'reverse', 'alternate', 'alternate-reverse'];
+const PATTERNS = [
+  { text: 'Animals', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/animals.svg'},
+  { text: 'Astronaut Cats', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/astronaut_cats.svg'},
+  { text: 'Beach', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/beach.svg'},
+  { text: 'Cats and Dogs', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/cats_and_dogs.svg'},
+  { text: 'Fantasy', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/fantasy.svg'},
+  { text: 'Games', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/games.svg'},
+  { text: 'Magic', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/magic.svg'},
+  { text: 'Paris', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/paris.svg'},
+];
+
+const COLORS_PRESETS = [
+  { text: 'Default', colors: ['#dbddbb', '#6ba587', '#d5d88d', '#88b884'] },
+  { text: 'Amethyst', colors: ['#4f5bd5', '#962fbf', '#dd6cb9', '#fec496'] },
+  { text: 'France', colors: ['#fbd9e6','#fb9ae5','#d5f7ff','#73caff'] },
+  { text: 'Malibu', colors: ['#679ced','#e39fea','#888dec','#8adbf2'] },
+  { text: 'Pine Glade', colors: ['#fbe37d', '#336f55', '#fff5c5', '#7fa381'] },
+  { text: 'Ice', colors: ['#b2e3dd', '#bbead5', '#9fb0ea', '#b0cdeb'] },
+];
 
 interface SettingsPanelProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   useWallpaper: boolean;
   onUseWallpaperChange: (useWallpaper: boolean) => void;
-  wallpaperOptions: TWallpaper;
-  onWallpaperOptionsChange: (options: TWallpaper) => void;
+  wallpaperOptions: TWallpaperOptions;
+  onWallpaperOptionsChange: (options: TWallpaperOptions) => void;
 }
 
 export function SettingsPanel({
@@ -41,25 +58,14 @@ export function SettingsPanel({
   onWallpaperOptionsChange,
 }: SettingsPanelProps) {
 
-  const handleOptionChange = (key: keyof TWallpaper, value: any) => {
+  const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
     onWallpaperOptionsChange({ ...wallpaperOptions, [key]: value });
   };
-
-  const handlePatternOptionChange = (key: string, value: any) => {
-    handleOptionChange('pattern', { ...wallpaperOptions.pattern, options: { ...wallpaperOptions.pattern?.options, [key]: value } });
+  
+  const handlePatternOptionChange = <K extends keyof PatternOptions>(key: K, value: PatternOptions[K]) => {
+    const pattern = { ...wallpaperOptions.pattern, [key]: value };
+    onWallpaperOptionsChange({ ...wallpaperOptions, pattern });
   };
-
-  const handlePatternTypeChange = (value: string) => {
-    handleOptionChange('pattern', { ...wallpaperOptions.pattern, type: value });
-  }
-
-  const handleAnimateOptionChange = (key: string, value: any) => {
-    handleOptionChange('animate', { ...wallpaperOptions.animate, [key]: value });
-  }
-
-  const handleImageOptionChange = (key: string, value: any) => {
-    handleOptionChange('image', { ...wallpaperOptions.image, [key]: value });
-  }
   
   const handleColorChange = (index: number, value: string) => {
     const newColors = [...(wallpaperOptions.colors ?? [])];
@@ -67,13 +73,17 @@ export function SettingsPanel({
     handleOptionChange('colors', newColors);
   }
 
+  const handleColorPresetChange = (colors: string[]) => {
+    handleOptionChange('colors', colors);
+  }
+
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="pr-0">
         <SheetHeader>
-          <SheetTitle>Settings</SheetTitle>
+          <SheetTitle>Wallpaper Settings</SheetTitle>
           <SheetDescription>
-            Customize the appearance of the application.
+            Customize the animated background.
           </SheetDescription>
         </SheetHeader>
         <ScrollArea className="h-[calc(100vh-8rem)] pr-6">
@@ -82,7 +92,7 @@ export function SettingsPanel({
               <div className="space-y-0.5">
                 <Label htmlFor="wallpaper-switch">Animated Wallpaper</Label>
                 <p className="text-[0.8rem] text-muted-foreground">
-                  Enable or disable the animated background effect.
+                  Enable or disable the background effect.
                 </p>
               </div>
               <Switch
@@ -94,13 +104,56 @@ export function SettingsPanel({
             
             {useWallpaper && (
               <div className="space-y-4 p-4 border rounded-lg">
-                <h3 className="text-lg font-medium">Wallpaper Options</h3>
-
-                {/* Colors */}
+                <h3 className="text-lg font-medium">Animation</h3>
+                <div className="flex items-center justify-between">
+                  <Label>Animate</Label>
+                  <Switch
+                    checked={wallpaperOptions.animate}
+                    onCheckedChange={(val) => handleOptionChange('animate', val)}
+                  />
+                </div>
+                 <div className="flex items-center justify-between">
+                  <Label>Animate on Scroll</Label>
+                  <Switch
+                    checked={wallpaperOptions.scrollAnimate}
+                    onCheckedChange={(val) => handleOptionChange('scrollAnimate', val)}
+                  />
+                </div>
                 <div className="space-y-2">
-                  <Label>Colors</Label>
+                  <Label>Animation Speed (FPS): {wallpaperOptions.fps ?? 30}</Label>
+                  <Slider
+                    value={[wallpaperOptions.fps ?? 30]}
+                    onValueChange={([val]) => handleOptionChange('fps', val)}
+                    min={1}
+                    max={120}
+                    step={1}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Tail Length: {wallpaperOptions.tails ?? 90}</Label>
+                   <Slider
+                    value={[wallpaperOptions.tails ?? 90]}
+                    onValueChange={([val]) => handleOptionChange('tails', val)}
+                    min={10}
+                    max={200}
+                    step={1}
+                  />
+                </div>
+                <Button onClick={() => (window as any).twallpaper?.toNextPosition()}>Next Position</Button>
+                
+                <h3 className="text-lg font-medium border-t pt-4">Colors</h3>
+                 <div className="space-y-2">
+                  <Label>Color Presets</Label>
+                  <Select onValueChange={(val) => handleColorPresetChange(COLORS_PRESETS[Number(val)].colors)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a color preset" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {COLORS_PRESETS.map((preset, index) => <SelectItem key={preset.text} value={String(index)}>{preset.text}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                   <div className="grid grid-cols-2 gap-2">
-                  {(wallpaperOptions.colors ?? []).map((color, index) => (
+                  {(wallpaperOptions.colors ?? []).slice(0, 4).map((color, index) => (
                     <Input 
                       key={index}
                       type="color" 
@@ -112,104 +165,66 @@ export function SettingsPanel({
                   </div>
                 </div>
 
-                {/* FPS */}
+                <h3 className="text-lg font-medium border-t pt-4">Pattern</h3>
+                 <div className="flex items-center justify-between">
+                  <Label>Mask</Label>
+                  <Switch
+                    checked={wallpaperOptions.pattern?.mask}
+                    onCheckedChange={(val) => handlePatternOptionChange('mask', val)}
+                  />
+                </div>
                 <div className="space-y-2">
-                  <Label>Animation Speed (FPS): {wallpaperOptions.fps ?? 30}</Label>
-                  <Slider
-                    value={[wallpaperOptions.fps ?? 30]}
-                    onValueChange={([val]) => handleOptionChange('fps', val)}
-                    min={1}
-                    max={60}
-                    step={1}
-                  />
-                </div>
-                
-                {/* Pattern */}
-                <div className="space-y-2 border-t pt-4">
-                   <Label className="text-base font-semibold">Pattern</Label>
-                  <Label>Pattern Type</Label>
-                  <Select value={wallpaperOptions.pattern?.type ?? 'none'} onValueChange={handlePatternTypeChange}>
+                  <Label>Pattern Image</Label>
+                  <Select value={wallpaperOptions.pattern?.image} onValueChange={(val) => handlePatternOptionChange('image', val)}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select pattern type" />
+                      <SelectValue placeholder="Select pattern" />
                     </SelectTrigger>
                     <SelectContent>
-                      {PATTERN_TYPES.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+                      {PATTERNS.map(p => <SelectItem key={p.value} value={p.value}>{p.text}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  
-                  <Label>Size</Label>
+                </div>
+                <div className="space-y-2">
+                  <Label>Size: {wallpaperOptions.pattern?.size ?? '150px'}</Label>
                    <Slider
-                    value={[wallpaperOptions.pattern?.options?.size ?? 30]}
-                    onValueChange={([val]) => handlePatternOptionChange('size', val)}
-                    min={10}
-                    max={200}
-                    step={1}
+                    value={[parseInt(wallpaperOptions.pattern?.size ?? "150")]}
+                    onValueChange={([val]) => handlePatternOptionChange('size', `${val}px`)}
+                    min={50}
+                    max={1000}
+                    step={10}
                   />
-                  
-                  <Label>Scale</Label>
+                </div>
+                 <div className="space-y-2">
+                  <Label>Opacity: {wallpaperOptions.pattern?.opacity ?? 0.25}</Label>
                    <Slider
-                    value={[wallpaperOptions.pattern?.options?.scale ?? 1]}
-                    onValueChange={([val]) => handlePatternOptionChange('scale', val)}
-                    min={0.1}
-                    max={5}
-                    step={0.1}
+                    value={[wallpaperOptions.pattern?.opacity ?? 0.25]}
+                    onValueChange={([val]) => handlePatternOptionChange('opacity', val)}
+                    min={0}
+                    max={1}
+                    step={0.05}
                   />
                 </div>
-
-                {/* Animation */}
-                <div className="space-y-2 border-t pt-4">
-                  <Label className="text-base font-semibold">Animation</Label>
-                   <Label>Animation Name</Label>
-                  <Select value={wallpaperOptions.animate?.name ?? 'none'} onValueChange={(val) => handleAnimateOptionChange('name', val)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select animation" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ANIMATION_NAMES.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-
-                  <Label>Direction</Label>
-                  <Select value={wallpaperOptions.animate?.direction ?? 'normal'} onValueChange={(val) => handleAnimateOptionChange('direction', val)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select direction" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ANIMATION_DIRECTIONS.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-2">
+                  <Label>Blur: {wallpaperOptions.pattern?.blur ?? 0}</Label>
+                   <Slider
+                    value={[wallpaperOptions.pattern?.blur ?? 0]}
+                    onValueChange={([val]) => handlePatternOptionChange('blur', val)}
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    disabled={wallpaperOptions.pattern?.mask}
+                  />
                 </div>
-                
-                {/* Image */}
-                {wallpaperOptions.pattern?.type === 'image' && (
-                  <div className="space-y-2 border-t pt-4">
-                    <Label className="text-base font-semibold">Image</Label>
-                    <Label>Image URL</Label>
+                 <div className="space-y-2">
+                   <Label>Background Color</Label>
                     <Input 
-                      value={wallpaperOptions.image?.source ?? ''}
-                      onChange={(e) => handleImageOptionChange('source', e.target.value)}
-                      placeholder="https://..."
+                      type="color" 
+                      value={wallpaperOptions.pattern?.background ?? '#000000'}
+                      onChange={(e) => handlePatternOptionChange('background', e.target.value)}
+                      className="p-1 h-10 w-full"
+                      disabled={wallpaperOptions.pattern?.mask}
                     />
-                    <div className="flex gap-4">
-                       <div className="flex-1 space-y-2">
-                         <Label>Width</Label>
-                         <Input 
-                           type="number"
-                           value={wallpaperOptions.image?.width ?? 25}
-                           onChange={(e) => handleImageOptionChange('width', parseInt(e.target.value))}
-                         />
-                       </div>
-                       <div className="flex-1 space-y-2">
-                         <Label>Height</Label>
-                         <Input 
-                           type="number"
-                           value={wallpaperOptions.image?.height ?? 25}
-                           onChange={(e) => handleImageOptionChange('height', parseInt(e.target.value))}
-                         />
-                       </div>
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
             )}
           </div>
