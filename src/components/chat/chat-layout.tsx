@@ -199,11 +199,7 @@ export function ChatLayout() {
       }
     } catch (error: any) {
       console.error("Error getting response:", error);
-      const isApiKeyError = error.message.includes('GEMINI_API_KEY');
-      
-      const errorMessage = isApiKeyError
-        ? "The AI is offline. Please add your `GEMINI_API_KEY` to the `.env` file in the project root and refresh the page."
-        : "Failed to get a response from the AI.";
+      const errorMessage = error.message || "Failed to get a response from the AI.";
 
       setMessages((prev) =>
         prev.map((msg) =>
