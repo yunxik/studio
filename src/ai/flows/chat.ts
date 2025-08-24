@@ -20,15 +20,14 @@ export const chat = ai.defineFlow(
   async ({userMessage}, stream) => {
     const llmResponse = await ai.generate({
       prompt: userMessage,
-      model: ai.model,
+      model: 'googleai/gemini-2.0-flash',
       stream: true,
     });
 
     for await (const chunk of llmResponse.stream()) {
-      stream.chunk(chunk.text());
+      stream.chunk(chunk.text);
     }
     
-    const output = await llmResponse.text();
-    return output;
+    return await llmResponse.text();
   }
 );
