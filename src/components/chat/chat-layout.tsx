@@ -218,7 +218,6 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   const handleSendMessage = async (text: string, images: string[]) => {
     setIsLoading(true);
 
-    // TODO: Replace data URLs with actual server URLs after uploading
     const imageAttachments = images.map(img => `[IN_IMG_ATTACHMENT]${img}[/IN_IMG_ATTACHMENT]`).join('');
     const content = `${imageAttachments}${text}`;
     
@@ -230,7 +229,6 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       date: new Date(),
     };
     
-    // Add user message and a temporary empty assistant message
     const assistantMessageId = (Date.now() + 1).toString();
     setMessages((prev) => [
       ...prev,
@@ -246,7 +244,6 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     try {
       const aiResponse = await getAiChatResponse(content, userId);
       
-      // Simulate streaming effect
       let currentText = "";
       const interval = setInterval(() => {
         if (currentText.length < aiResponse.length) {

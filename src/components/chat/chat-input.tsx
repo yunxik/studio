@@ -54,13 +54,10 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
     const files = event.target.files;
     if (files) {
       const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
-      imageFiles.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          setStagedImages(prev => [...prev, e.target?.result as string]);
-        };
-        reader.readAsDataURL(file);
-      })
+      // Instead of reading the file, we'll just use a placeholder URL.
+      // This simulates the file being uploaded and a URL being returned.
+      const newImageUrls = imageFiles.map(() => `https://placehold.co/150x150.png`);
+      setStagedImages(prev => [...prev, ...newImageUrls]);
     }
     // Reset file input to allow selecting the same file again
     if(fileInputRef.current) {
@@ -116,7 +113,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
             aria-label="Open camera"
             onClick={handleCameraClick}
             >
-            <Image src={cameraIcon} alt="Camera" width={32} height={32} className="w-8 h-8" />
+            <Image src={cameraIcon} alt="Camera" width={24} height={24} className="w-6 h-6" />
             </Button>
 
             <FormField

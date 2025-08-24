@@ -49,13 +49,13 @@ export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageB
           isUser
             ? "bg-accent text-accent-foreground"
             : "bg-card text-card-foreground",
-          hasImages ? 'p-2' : 'px-4 py-2.5'
+          hasImages && !message.content ? 'p-2' : 'px-4 py-2.5'
         )}
       >
         {isTyping ? <TypingIndicator /> : (
             <div className="flex flex-col gap-2">
                 {hasImages && (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className={cn("grid gap-2", message.images!.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
                         {message.images!.map((img, index) => (
                              <Image
                                 key={index}
@@ -68,7 +68,7 @@ export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageB
                         ))}
                     </div>
                 )}
-                {message.content && <p className={cn("whitespace-pre-wrap text-sm leading-6", hasImages && "pt-1")}>{message.content}</p>}
+                {message.content && <p className={cn("whitespace-pre-wrap text-sm leading-6", hasImages && "pt-2")}>{message.content}</p>}
             </div>
         )}
       </div>
