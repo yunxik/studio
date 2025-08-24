@@ -9,7 +9,7 @@ import Image from 'next/image';
 
 const TypingIndicator = () => (
     <div className="flex items-center space-x-2 p-1">
-        <span className="text-sm">Typing</span>
+        <span className="text-sm">Typing...</span>
         <span className="h-1.5 w-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.3s]"></span>
         <span className="h-1.5 w-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.15s]"></span>
         <span className="h-1.5 w-1.5 bg-current rounded-full animate-bounce"></span>
@@ -26,6 +26,7 @@ export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageB
   const isUser = message.role === "user";
   const isTyping = message.role === "assistant" && !message.content;
   const avatarUrl = isUser ? userAvatar : assistantAvatar;
+  const hasImages = message.images && message.images.length > 0;
 
   return (
     <div
@@ -44,23 +45,31 @@ export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageB
       </Avatar>
       <div
         className={cn(
-          "rounded-3xl px-4 py-2.5 text-sm leading-6 shadow-sm",
-           message.image ? "p-0 bg-transparent shadow-none" : "",
+          "rounded-3xl shadow-sm",
           isUser
             ? "bg-accent text-accent-foreground"
-            : "bg-card text-card-foreground"
+            : "bg-card text-card-foreground",
+          hasImages ? 'p-2' : 'px-4 py-2.5'
         )}
       >
         {isTyping ? <TypingIndicator /> : (
-            message.image ? (
-                <Image
-                    src={message.image}
-                    alt="Uploaded image"
-                    width={300}
-                    height={300}
-                    className="rounded-2xl object-cover max-w-full h-auto"
-                />
-            ) : <p className="whitespace-pre-wrap">{message.content}</p>
+            <div className="flex flex-col gap-2">
+                {hasImages && (
+                    <div className="grid grid-cols-2 gap-2">
+                        {message.images!.map((img, index) => (
+                             <Image
+                                key={index}
+                                src={img}
+                                alt={`Attachment ${index + 1}`}
+                                width={150}
+                                height={150}
+                                className="rounded-xl object-cover max-w-full h-auto"
+                            />
+                        ))}
+                    </div>
+                )}
+                {message.content && <p className={cn("whitespace-pre-wrap text-sm leading-6", hasImages && "pt-1")}>{message.content}</p>}
+            </div>
         )}
       </div>
     </div>

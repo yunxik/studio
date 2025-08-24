@@ -4,7 +4,7 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   date: Date;
-  image?: string; // data URL for the image
+  images?: string[]; // Array of data URLs for the images
 }
 
 export interface Chat {

@@ -215,46 +215,18 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   }
 
 
-  const handleSendMessage = async (message: string | File) => {
-    if (typeof message === 'string') {
-      await handleSendTextMessage(message);
-    } else {
-      await handleSendImageMessage(message);
-    }
-  };
-
-  const handleSendImageMessage = async (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const userMessage: Message = {
-        id: Date.now().toString(),
-        role: "user",
-        content: `Image: ${file.name}`,
-        date: new Date(),
-        image: e.target?.result as string,
-      };
-      setMessages((prev) => [...prev, userMessage]);
-      // Placeholder for AI response to image
-      setTimeout(() => {
-        const assistantMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          role: 'assistant',
-          content: "I've received the image. I'm not yet equipped to analyze images, but thanks for sharing!",
-          date: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMessage]);
-      }, 1000);
-    };
-    reader.readAsDataURL(file);
-  }
-
-  const handleSendTextMessage = async (content: string) => {
+  const handleSendMessage = async (text: string, images: string[]) => {
     setIsLoading(true);
 
+    // TODO: Replace data URLs with actual server URLs after uploading
+    const imageAttachments = images.map(img => `[IN_IMG_ATTACHMENT]${img}[/IN_IMG_ATTACHMENT]`).join('');
+    const content = `${imageAttachments}${text}`;
+    
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
-      content,
+      content: text,
+      images: images,
       date: new Date(),
     };
     
@@ -312,6 +284,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       setIsLoading(false);
     }
   };
+
 
   const handleAvatarChange = (file: File, type: 'user' | 'assistant') => {
     const reader = new FileReader();
