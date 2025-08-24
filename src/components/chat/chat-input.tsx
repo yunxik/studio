@@ -4,13 +4,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import Image from "next/image";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus, SendHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CameraIcon } from "../icons/camera";
-import { StickerIcon } from "../icons/sticker";
+import cameraIcon from "@/logo/camera.png";
+import stickerIcon from "@/logo/sticker.png";
+
 
 const formSchema = z.object({
   message: z.string(),
@@ -55,7 +57,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
         >
           <div className="rounded-full p-0.5 bg-gradient-to-br from-purple-500 via-red-500 to-yellow-500">
             <div className="p-1.5 bg-background rounded-full">
-              <CameraIcon className="h-5 w-5 md:h-6 md:w-6 text-foreground/80 group-hover:text-foreground transition" />
+              <Image src={cameraIcon} alt="Camera" width={24} height={24} className="h-5 w-5 md:h-6 md:w-6" />
             </div>
           </div>
         </Button>
@@ -80,7 +82,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
                 className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
                 aria-label="Open stickers"
               >
-                <StickerIcon className="w-6 h-6" />
+                <Image src={stickerIcon} alt="Stickers" width={24} height={24} className="w-6 h-6" />
               </Button>
             </FormItem>
           )}
