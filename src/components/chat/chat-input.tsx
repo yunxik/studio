@@ -8,9 +8,10 @@ import Image from "next/image";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, SendHorizontal, Camera } from "lucide-react";
+import { Plus, SendHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import stickerIcon from "@/logo/sticker.png";
+import cameraIcon from "@/logo/camera.png";
 import { useRef } from "react";
 
 
@@ -78,7 +79,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
           aria-label="Open camera"
           onClick={handleCameraClick}
         >
-          <Camera className="h-6 w-6 text-muted-foreground" />
+          <Image src={cameraIcon} alt="Camera" width={24} height={24} className="w-6 h-6" />
         </Button>
 
         <FormField
