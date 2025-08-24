@@ -12,6 +12,7 @@ import { Bot, Moon, Sun, Settings, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { SettingsPanel } from "./settings-panel";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 // Function to format the date into a timestamp string
 const formatTimestamp = (date: Date) => {
@@ -377,9 +378,12 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         />
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-full bg-gradient-to-br from-blue-500 to-purple-600">
-              <Bot className="h-6 w-6 text-white" />
-            </div>
+            <Avatar className="h-8 w-8 border bg-background">
+              <AvatarImage src={assistantAvatar} alt={assistantName} />
+              <AvatarFallback className="bg-gradient-to-br from-blue-400 to-purple-500 text-white">
+                <Bot className="h-5 w-5" />
+              </AvatarFallback>
+            </Avatar>
             <h1 className="text-xl font-bold font-headline">{assistantName}</h1>
           </div>
           <div className="flex items-center gap-2">
@@ -442,7 +446,3 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     </>
   );
 }
-
-    
-
-    
