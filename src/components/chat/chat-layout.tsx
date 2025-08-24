@@ -88,14 +88,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       }));
       setMessages(parsedMessages);
     } else {
-       setMessages([
-        {
-          id: "0",
-          role: "assistant",
-          content: `Hello! I'm ${assistantName}. How can I help you today?`,
-          date: new Date(),
-        },
-      ]);
+       setMessages([]);
     }
 
 
@@ -449,5 +442,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     </>
   );
 }
+
+    
 
     
