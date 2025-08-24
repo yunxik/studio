@@ -79,7 +79,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
           aria-label="Open camera"
           onClick={handleCameraClick}
         >
-          <Image src={cameraIcon} alt="Camera" width={24} height={24} className="w-6 h-6" />
+          <Image src={cameraIcon} alt="Camera" width={28} height={28} className="w-7 h-7" />
         </Button>
 
         <FormField
@@ -102,7 +102,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
                 className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
                 aria-label="Open stickers"
               >
-                <Image src={stickerIcon} alt="Stickers" width={24} height={24} className="w-6 h-6" />
+                <Image src={stickerIcon} alt="Stickers" width={28} height={28} className="w-7 h-7" />
               </Button>
             </FormItem>
           )}
