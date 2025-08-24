@@ -7,9 +7,9 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-export async function getAiChatResponse(userMessage: string): Promise<string> {
+export async function getAiChatResponse(userMessage: string, userId: string): Promise<string> {
   const payload = {
-    "user_id": "0001",
+    "user_id": userId,
     "in-0": userMessage
   };
 

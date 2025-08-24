@@ -20,6 +20,11 @@ import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 import { Button } from "../ui/button";
+import { useRef } from "react";
+import Image from "next/image";
+import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
+import { User, Bot } from "lucide-react";
+
 
 const PATTERNS = [
   { text: 'Animals', value: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/animals.svg'},
@@ -51,9 +56,11 @@ interface SettingsPanelProps {
   assistantName: string;
   onAssistantNameChange: (name: string) => void;
   userAvatar: string;
-  onUserAvatarChange: (url: string) => void;
+  onUserAvatarChange: (file: File) => void;
   assistantAvatar: string;
-  onAssistantAvatarChange: (url: string) => void;
+  onAssistantAvatarChange: (file: File) => void;
+  userId: string;
+  onUserIdChange: (id: string) => void;
 }
 
 export function SettingsPanel({
@@ -69,7 +76,11 @@ export function SettingsPanel({
   onUserAvatarChange,
   assistantAvatar,
   onAssistantAvatarChange,
+  userId,
+  onUserIdChange,
 }: SettingsPanelProps) {
+  const userAvatarInputRef = useRef<HTMLInputElement>(null);
+  const assistantAvatarInputRef = useRef<HTMLInputElement>(null);
 
   const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
     const newOptions = { ...wallpaperOptions, [key]: value };
@@ -99,6 +110,13 @@ export function SettingsPanel({
     localStorage.setItem("useWallpaper", String(checked));
   }
 
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, callback: (file: File) => void) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      callback(file);
+    }
+  }
+
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="pr-0">
@@ -114,16 +132,36 @@ export function SettingsPanel({
             <div className="space-y-4 p-4 border rounded-lg">
                 <h3 className="text-lg font-medium">Chat</h3>
                 <div className="space-y-2">
+                    <Label htmlFor="user-id">User ID</Label>
+                    <Input id="user-id" value={userId} onChange={(e) => onUserIdChange(e.target.value)} />
+                </div>
+                <div className="space-y-2">
                     <Label htmlFor="assistant-name">Assistant Name</Label>
                     <Input id="assistant-name" value={assistantName} onChange={(e) => onAssistantNameChange(e.target.value)} />
                 </div>
+
+                <input type="file" ref={assistantAvatarInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, onAssistantAvatarChange)}/>
                 <div className="space-y-2">
-                    <Label htmlFor="assistant-avatar">Assistant Avatar URL</Label>
-                    <Input id="assistant-avatar" value={assistantAvatar} onChange={(e) => onAssistantAvatarChange(e.target.value)} placeholder="https://placehold.co/100x100.png" />
+                    <Label>Assistant Avatar</Label>
+                    <div className="flex items-center gap-4">
+                      <Avatar className="h-16 w-16">
+                        <AvatarImage src={assistantAvatar} alt="Assistant" />
+                        <AvatarFallback><Bot /></AvatarFallback>
+                      </Avatar>
+                      <Button variant="outline" onClick={() => assistantAvatarInputRef.current?.click()}>Upload Image</Button>
+                    </div>
                 </div>
+
+                <input type="file" ref={userAvatarInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, onUserAvatarChange)} />
                  <div className="space-y-2">
-                    <Label htmlFor="user-avatar">Your Avatar URL</Label>
-                    <Input id="user-avatar" value={userAvatar} onChange={(e) => onUserAvatarChange(e.target.value)} placeholder="https://placehold.co/100x100.png"/>
+                    <Label>Your Avatar</Label>
+                     <div className="flex items-center gap-4">
+                      <Avatar className="h-16 w-16">
+                        <AvatarImage src={userAvatar} alt="User" />
+                        <AvatarFallback><User /></AvatarFallback>
+                      </Avatar>
+                      <Button variant="outline" onClick={() => userAvatarInputRef.current?.click()}>Upload Image</Button>
+                    </div>
                 </div>
             </div>
 

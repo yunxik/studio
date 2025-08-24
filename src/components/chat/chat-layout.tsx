@@ -31,6 +31,7 @@ export function ChatLayout() {
   const [assistantName, setAssistantName] = useState("GradientChat");
   const [userAvatar, setUserAvatar] = useState("");
   const [assistantAvatar, setAssistantAvatar] = useState("");
+  const [userId, setUserId] = useState("0001");
 
   const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaperOptions>({
     colors: [
@@ -83,6 +84,9 @@ export function ChatLayout() {
 
     const savedAssistantAvatar = localStorage.getItem("assistantAvatar");
     if (savedAssistantAvatar) setAssistantAvatar(savedAssistantAvatar);
+
+    const savedUserId = localStorage.getItem("userId");
+    if (savedUserId) setUserId(savedUserId);
 
     const savedOptions = localStorage.getItem("wallpaperOptions");
     const initialOptions = savedOptions ? JSON.parse(savedOptions) : wallpaperOptions;
@@ -230,7 +234,7 @@ export function ChatLayout() {
     ]);
 
     try {
-      const aiResponse = await getAiChatResponse(content);
+      const aiResponse = await getAiChatResponse(content, userId);
       
       // Simulate streaming effect
       let currentText = "";
@@ -271,6 +275,21 @@ export function ChatLayout() {
     }
   };
 
+  const handleAvatarChange = (file: File, type: 'user' | 'assistant') => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      if (type === 'user') {
+        setUserAvatar(dataUrl);
+        localStorage.setItem('userAvatar', dataUrl);
+      } else {
+        setAssistantAvatar(dataUrl);
+        localStorage.setItem('assistantAvatar', dataUrl);
+      }
+    }
+    reader.readAsDataURL(file);
+  }
+
   return (
     <>
       <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10" />
@@ -288,14 +307,13 @@ export function ChatLayout() {
             localStorage.setItem("assistantName", name);
           }}
           userAvatar={userAvatar}
-          onUserAvatarChange={(url) => {
-            setUserAvatar(url);
-            localStorage.setItem("userAvatar", url);
-          }}
+          onUserAvatarChange={(file) => handleAvatarChange(file, 'user')}
           assistantAvatar={assistantAvatar}
-          onAssistantAvatarChange={(url) => {
-            setAssistantAvatar(url);
-            localStorage.setItem("assistantAvatar", url);
+          onAssistantAvatarChange={(file) => handleAvatarChange(file, 'assistant')}
+          userId={userId}
+          onUserIdChange={(id) => {
+            setUserId(id);
+            localStorage.setItem("userId", id);
           }}
         />
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
