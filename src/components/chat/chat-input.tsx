@@ -66,7 +66,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
               <FormControl>
                 <Input
                   placeholder="有什么想聊的吗"
-                  className="rounded-full h-11 md:h-12 px-5 pr-12 w-full bg-muted border-none focus-visible:ring-1 focus-visible:ring-primary/50 text-base"
+                  className="rounded-full h-11 md:h-12 px-5 pr-12 w-full bg-input-custom border-none focus-visible:ring-1 focus-visible:ring-primary/50 text-base"
                   {...field}
                   disabled={isLoading}
                 />

@@ -23,6 +23,7 @@
     --destructive-foreground: 210 20% 98%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
+    --input-custom-bg: 40 33% 97%; /* #f9f4f0 */
     --ring: 220 70% 60%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
@@ -59,6 +60,7 @@
     --destructive-foreground: 210 20% 98%;
     --border: 215 27.9% 16.9%;
     --input: 215 27.9% 16.9%;
+    --input-custom-bg: 40 33% 97%; /* #f9f4f0 - Keeping it same for dark, can be changed */
     --ring: 220 70% 60%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
