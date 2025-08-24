@@ -1,3 +1,4 @@
+
 'use server';
 
 const API_URL = "https://api.stack-ai.com/inference/v0/run/98101235-0cb1-444b-9e13-633f524ce17c/68a568a0bc6ecbd6acead5c6";
@@ -6,7 +7,7 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-export async function getAiChatResponse(userMessage: string): Promise<ReadableStream<string>> {
+export async function getAiChatResponse(userMessage: string): Promise<ReadableStream<Uint8Array>> {
   const payload = {
     "user_id": "0001",
     "in-0": userMessage
@@ -28,16 +29,15 @@ export async function getAiChatResponse(userMessage: string): Promise<ReadableSt
         
         const jsonResponse = await response.json();
         
-        // Assuming the response structure is something like: {"out-0": "the ai response"}
-        // You might need to adjust the key 'out-0' based on the actual API response.
         const aiMessage = jsonResponse['out-0'] || jsonResponse['text'] || (jsonResponse.outputs && jsonResponse.outputs['out-0']) || "Sorry, I couldn't get a response.";
         
+        const encoder = new TextEncoder();
         if (typeof aiMessage === 'string') {
              // Fake streaming for non-streaming APIs
             let pos = 0;
             const interval = setInterval(() => {
               if (pos < aiMessage.length) {
-                controller.enqueue(aiMessage.charAt(pos));
+                controller.enqueue(encoder.encode(aiMessage.charAt(pos)));
                 pos++;
               } else {
                 clearInterval(interval);
@@ -45,13 +45,14 @@ export async function getAiChatResponse(userMessage: string): Promise<ReadableSt
               }
             }, 50); // Adjust delay for typing speed
         } else {
-            controller.enqueue("Error: Unexpected response format from AI.");
+            controller.enqueue(encoder.encode("Error: Unexpected response format from AI."));
             controller.close();
         }
 
       } catch (e: any) {
         console.error('Error during AI chat response', e);
-        controller.error(e);
+        const encoder = new TextEncoder();
+        controller.enqueue(encoder.encode(`Error: ${e.message}`));
         controller.close();
       }
     },
