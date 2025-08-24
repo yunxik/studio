@@ -1,3 +1,4 @@
+
 import {
   Sheet,
   SheetContent,
@@ -47,6 +48,12 @@ interface SettingsPanelProps {
   onUseWallpaperChange: (useWallpaper: boolean) => void;
   wallpaperOptions: TWallpaperOptions;
   onWallpaperOptionsChange: (options: TWallpaperOptions) => void;
+  assistantName: string;
+  onAssistantNameChange: (name: string) => void;
+  userAvatar: string;
+  onUserAvatarChange: (url: string) => void;
+  assistantAvatar: string;
+  onAssistantAvatarChange: (url: string) => void;
 }
 
 export function SettingsPanel({
@@ -56,6 +63,12 @@ export function SettingsPanel({
   onUseWallpaperChange,
   wallpaperOptions,
   onWallpaperOptionsChange,
+  assistantName,
+  onAssistantNameChange,
+  userAvatar,
+  onUserAvatarChange,
+  assistantAvatar,
+  onAssistantAvatarChange,
 }: SettingsPanelProps) {
 
   const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
@@ -90,13 +103,30 @@ export function SettingsPanel({
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="pr-0">
         <SheetHeader>
-          <SheetTitle>Wallpaper Settings</SheetTitle>
+          <SheetTitle>Settings</SheetTitle>
           <SheetDescription>
-            Customize the animated background.
+            Customize your chat experience.
           </SheetDescription>
         </SheetHeader>
         <ScrollArea className="h-[calc(100vh-8rem)] pr-6">
           <div className="py-4 space-y-6">
+            
+            <div className="space-y-4 p-4 border rounded-lg">
+                <h3 className="text-lg font-medium">Chat</h3>
+                <div className="space-y-2">
+                    <Label htmlFor="assistant-name">Assistant Name</Label>
+                    <Input id="assistant-name" value={assistantName} onChange={(e) => onAssistantNameChange(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="assistant-avatar">Assistant Avatar URL</Label>
+                    <Input id="assistant-avatar" value={assistantAvatar} onChange={(e) => onAssistantAvatarChange(e.target.value)} placeholder="https://placehold.co/100x100.png" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="user-avatar">Your Avatar URL</Label>
+                    <Input id="user-avatar" value={userAvatar} onChange={(e) => onUserAvatarChange(e.target.value)} placeholder="https://placehold.co/100x100.png"/>
+                </div>
+            </div>
+
             <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
                 <Label htmlFor="wallpaper-switch">Animated Wallpaper</Label>

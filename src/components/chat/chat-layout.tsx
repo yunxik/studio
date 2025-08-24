@@ -28,6 +28,10 @@ export function ChatLayout() {
   const [theme, setTheme] = useState("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   
+  const [assistantName, setAssistantName] = useState("GradientChat");
+  const [userAvatar, setUserAvatar] = useState("");
+  const [assistantAvatar, setAssistantAvatar] = useState("");
+
   const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaperOptions>({
     colors: [
       '#fbd9e6',
@@ -71,6 +75,14 @@ export function ChatLayout() {
     const savedWallpaper = localStorage.getItem("useWallpaper");
     setUseWallpaper(savedWallpaper ? savedWallpaper === "true" : true);
 
+    const savedAssistantName = localStorage.getItem("assistantName");
+    if (savedAssistantName) setAssistantName(savedAssistantName);
+    
+    const savedUserAvatar = localStorage.getItem("userAvatar");
+    if (savedUserAvatar) setUserAvatar(savedUserAvatar);
+
+    const savedAssistantAvatar = localStorage.getItem("assistantAvatar");
+    if (savedAssistantAvatar) setAssistantAvatar(savedAssistantAvatar);
 
     const savedOptions = localStorage.getItem("wallpaperOptions");
     const initialOptions = savedOptions ? JSON.parse(savedOptions) : wallpaperOptions;
@@ -80,6 +92,7 @@ export function ChatLayout() {
     }
     setWallpaperOptions(initialOptions);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -236,13 +249,28 @@ export function ChatLayout() {
           onUseWallpaperChange={setUseWallpaper}
           wallpaperOptions={wallpaperOptions}
           onWallpaperOptionsChange={setWallpaperOptions}
+          assistantName={assistantName}
+          onAssistantNameChange={(name) => {
+            setAssistantName(name);
+            localStorage.setItem("assistantName", name);
+          }}
+          userAvatar={userAvatar}
+          onUserAvatarChange={(url) => {
+            setUserAvatar(url);
+            localStorage.setItem("userAvatar", url);
+          }}
+          assistantAvatar={assistantAvatar}
+          onAssistantAvatarChange={(url) => {
+            setAssistantAvatar(url);
+            localStorage.setItem("assistantAvatar", url);
+          }}
         />
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-gradient-to-br from-blue-500 to-purple-600">
               <Bot className="h-6 w-6 text-white" />
             </div>
-            <h1 className="text-xl font-bold font-headline">GradientChat</h1>
+            <h1 className="text-xl font-bold font-headline">{assistantName}</h1>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -278,7 +306,7 @@ export function ChatLayout() {
                       </span>
                     </div>
                   )}
-                 <MessageBubble message={msg} />
+                 <MessageBubble message={msg} userAvatar={userAvatar} assistantAvatar={assistantAvatar}/>
                </div>
              )
           })}

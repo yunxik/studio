@@ -3,7 +3,7 @@
 
 import { Message } from "@/types";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Bot, User } from "lucide-react";
 
 const TypingIndicator = () => (
@@ -17,11 +17,14 @@ const TypingIndicator = () => (
 
 interface MessageBubbleProps {
   message: Message;
+  userAvatar?: string;
+  assistantAvatar?: string;
 }
 
-export function MessageBubble({ message }: MessageBubbleProps) {
+export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageBubbleProps) {
   const isUser = message.role === "user";
   const isTyping = message.role === "assistant" && !message.content;
+  const avatarUrl = isUser ? userAvatar : assistantAvatar;
 
   return (
     <div
@@ -31,6 +34,9 @@ export function MessageBubble({ message }: MessageBubbleProps) {
       )}
     >
       <Avatar className="h-8 w-8 border bg-background shrink-0">
+        {avatarUrl ? (
+            <AvatarImage src={avatarUrl} alt={isUser ? "User" : "Assistant"} />
+        ) : null}
          <AvatarFallback className={cn(isUser ? 'bg-primary text-primary-foreground' : 'bg-gradient-to-br from-blue-400 to-purple-500 text-white')}>
           {isUser ? <User className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
         </AvatarFallback>
