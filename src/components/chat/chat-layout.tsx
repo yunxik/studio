@@ -21,7 +21,11 @@ const formatTimestamp = (date: Date) => {
   });
 };
 
-export function ChatLayout() {
+interface ChatLayoutProps {
+  chatId: string;
+}
+
+export function ChatLayout({ chatId }: ChatLayoutProps) {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,11 +64,24 @@ export function ChatLayout() {
   const wallpaperContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Load chat-specific data
+    const savedChats = localStorage.getItem('chats');
+    if (savedChats) {
+      const chats = JSON.parse(savedChats);
+      const currentChat = chats.find((c: any) => c.id === chatId);
+      if (currentChat) {
+        setAssistantName(currentChat.assistantName || 'GradientChat');
+        setUserAvatar(currentChat.userAvatar || '');
+        setAssistantAvatar(currentChat.assistantAvatar || '');
+        setUserId(currentChat.userId || chatId);
+      }
+    }
+
     setMessages([
       {
         id: "0",
         role: "assistant",
-        content: "Hello! I'm GradientChat. How can I help you today?",
+        content: `Hello! I'm ${assistantName}. How can I help you today?`,
         date: new Date(),
       },
     ]);
@@ -75,19 +92,7 @@ export function ChatLayout() {
 
     const savedWallpaper = localStorage.getItem("useWallpaper");
     setUseWallpaper(savedWallpaper ? savedWallpaper === "true" : true);
-
-    const savedAssistantName = localStorage.getItem("assistantName");
-    if (savedAssistantName) setAssistantName(savedAssistantName);
     
-    const savedUserAvatar = localStorage.getItem("userAvatar");
-    if (savedUserAvatar) setUserAvatar(savedUserAvatar);
-
-    const savedAssistantAvatar = localStorage.getItem("assistantAvatar");
-    if (savedAssistantAvatar) setAssistantAvatar(savedAssistantAvatar);
-
-    const savedUserId = localStorage.getItem("userId");
-    if (savedUserId) setUserId(savedUserId);
-
     const savedOptions = localStorage.getItem("wallpaperOptions");
     const initialOptions = savedOptions ? JSON.parse(savedOptions) : wallpaperOptions;
     if (savedTheme === 'dark') {
@@ -97,7 +102,18 @@ export function ChatLayout() {
     setWallpaperOptions(initialOptions);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [chatId]);
+  
+  useEffect(() => {
+    setMessages([
+      {
+        id: "0",
+        role: "assistant",
+        content: `Hello! I'm ${assistantName}. How can I help you today?`,
+        date: new Date(),
+      },
+    ]);
+  }, [assistantName]);
 
   useEffect(() => {
     if (useWallpaper && wallpaperContainerRef.current) {
@@ -176,6 +192,28 @@ export function ChatLayout() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+  
+  const updateChatInStorage = (key: string, value: any) => {
+    const savedChats = localStorage.getItem('chats') || '[]';
+    const chats = JSON.parse(savedChats);
+    const chatIndex = chats.findIndex((c: any) => c.id === chatId);
+    
+    if (chatIndex !== -1) {
+      chats[chatIndex][key] = value;
+    } else {
+      // This case should ideally not happen if coming from home page
+      chats.push({
+        id: chatId,
+        [key]: value,
+        assistantName: 'GradientChat',
+        userId: chatId,
+        assistantAvatar: '',
+        userAvatar: ''
+      });
+    }
+    localStorage.setItem('chats', JSON.stringify(chats));
+  }
+
 
   const handleSendMessage = async (message: string | File) => {
     if (typeof message === 'string') {
@@ -281,10 +319,10 @@ export function ChatLayout() {
       const dataUrl = e.target?.result as string;
       if (type === 'user') {
         setUserAvatar(dataUrl);
-        localStorage.setItem('userAvatar', dataUrl);
+        updateChatInStorage('userAvatar', dataUrl);
       } else {
         setAssistantAvatar(dataUrl);
-        localStorage.setItem('assistantAvatar', dataUrl);
+        updateChatInStorage('assistantAvatar', dataUrl);
       }
     }
     reader.readAsDataURL(file);
@@ -304,7 +342,7 @@ export function ChatLayout() {
           assistantName={assistantName}
           onAssistantNameChange={(name) => {
             setAssistantName(name);
-            localStorage.setItem("assistantName", name);
+            updateChatInStorage("assistantName", name);
           }}
           userAvatar={userAvatar}
           onUserAvatarChange={(file) => handleAvatarChange(file, 'user')}
@@ -313,7 +351,7 @@ export function ChatLayout() {
           userId={userId}
           onUserIdChange={(id) => {
             setUserId(id);
-            localStorage.setItem("userId", id);
+            updateChatInStorage("userId", id);
           }}
         />
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
