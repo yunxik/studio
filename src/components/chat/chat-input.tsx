@@ -54,10 +54,15 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
     const files = event.target.files;
     if (files) {
       const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
-      // Instead of reading the file, we'll just use a placeholder URL.
-      // This simulates the file being uploaded and a URL being returned.
-      const newImageUrls = imageFiles.map(() => `https://placehold.co/150x150.png`);
-      setStagedImages(prev => [...prev, ...newImageUrls]);
+      
+      imageFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target?.result as string;
+          setStagedImages(prev => [...prev, dataUrl]);
+        }
+        reader.readAsDataURL(file);
+      });
     }
     // Reset file input to allow selecting the same file again
     if(fileInputRef.current) {
