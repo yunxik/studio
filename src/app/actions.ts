@@ -7,56 +7,37 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-export async function getAiChatResponse(userMessage: string): Promise<ReadableStream<Uint8Array>> {
+export async function getAiChatResponse(userMessage: string): Promise<string> {
   const payload = {
     "user_id": "0001",
     "in-0": userMessage
   };
 
-  const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        const response = await fetch(API_URL, {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify(payload)
-        });
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload)
+    });
 
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`API request failed with status ${response.status}: ${errorText}`);
-        }
-        
-        const jsonResponse = await response.json();
-        
-        const aiMessage = jsonResponse['out-0'] || jsonResponse['text'] || (jsonResponse.outputs && jsonResponse.outputs['out-0']) || "Sorry, I couldn't get a response.";
-        
-        const encoder = new TextEncoder();
-        if (typeof aiMessage === 'string') {
-             // Fake streaming for non-streaming APIs
-            let pos = 0;
-            const interval = setInterval(() => {
-              if (pos < aiMessage.length) {
-                controller.enqueue(encoder.encode(aiMessage.charAt(pos)));
-                pos++;
-              } else {
-                clearInterval(interval);
-                controller.close();
-              }
-            }, 50); // Adjust delay for typing speed
-        } else {
-            controller.enqueue(encoder.encode("Error: Unexpected response format from AI."));
-            controller.close();
-        }
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`API request failed with status ${response.status}: ${errorText}`);
+    }
+    
+    const jsonResponse = await response.json();
+    
+    // Extract the message from one of the possible keys
+    const aiMessage = jsonResponse['out-0'] || jsonResponse['text'] || (jsonResponse.outputs && jsonResponse.outputs['out-0']);
 
-      } catch (e: any) {
-        console.error('Error during AI chat response', e);
-        const encoder = new TextEncoder();
-        controller.enqueue(encoder.encode(`Error: ${e.message}`));
-        controller.close();
-      }
-    },
-  });
+    if (typeof aiMessage === 'string') {
+      return aiMessage;
+    }
+    
+    return "Sorry, I received an unexpected response format.";
 
-  return stream;
+  } catch (e: any) {
+    console.error('Error getting AI response:', e);
+    return `Error: ${e.message}`;
+  }
 }

@@ -169,41 +169,48 @@ export function ChatLayout() {
       content,
       date: new Date(),
     };
-
-    const assistantMessage: Message = {
-      id: (Date.now() + 1).toString(),
-      role: "assistant",
-      content: "", // Start with empty content for streaming
-      date: new Date(),
-    };
-
-    setMessages((prev) => [...prev, userMessage, assistantMessage]);
+    
+    // Add user message and a temporary empty assistant message
+    const assistantMessageId = (Date.now() + 1).toString();
+    setMessages((prev) => [
+      ...prev,
+      userMessage,
+      {
+        id: assistantMessageId,
+        role: "assistant",
+        content: "",
+        date: new Date(),
+      },
+    ]);
 
     try {
-      const stream = await getAiChatResponse(content);
-      const reader = stream.getReader();
-      const decoder = new TextDecoder();
+      const aiResponse = await getAiChatResponse(content);
       
-      let done = false;
-      while (!done) {
-        const { value, done: readerDone } = await reader.read();
-        done = readerDone;
-        const chunk = decoder.decode(value, { stream: true });
-        setMessages((prevMessages) =>
-          prevMessages.map((msg) =>
-            msg.id === assistantMessage.id
-              ? { ...msg, content: msg.content + chunk }
-              : msg
-          )
-        );
-      }
+      // Simulate streaming effect
+      let currentText = "";
+      const interval = setInterval(() => {
+        if (currentText.length < aiResponse.length) {
+          currentText += aiResponse[currentText.length];
+          setMessages((prevMessages) =>
+            prevMessages.map((msg) =>
+              msg.id === assistantMessageId
+                ? { ...msg, content: currentText }
+                : msg
+            )
+          );
+        } else {
+          clearInterval(interval);
+          setIsLoading(false);
+        }
+      }, 30); // Adjust typing speed here (in ms)
+
     } catch (error: any) {
       console.error("Error getting response:", error);
       const errorMessage = error.message || "Failed to get a response from the AI.";
 
       setMessages((prev) =>
         prev.map((msg) =>
-          msg.id === assistantMessage.id
+          msg.id === assistantMessageId
             ? { ...msg, content: `Error: ${errorMessage}` }
             : msg
         )
@@ -214,7 +221,6 @@ export function ChatLayout() {
         title: "Error",
         description: errorMessage,
       });
-    } finally {
       setIsLoading(false);
     }
   };
