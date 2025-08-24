@@ -102,7 +102,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
                 className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
                 aria-label="Open stickers"
               >
-                <Image src={stickerIcon} alt="Stickers" width={56} height={56} className="w-14 h-14" />
+                <Image src={stickerIcon} alt="Stickers" width={28} height={28} className="w-7 h-7" />
               </Button>
             </FormItem>
           )}
