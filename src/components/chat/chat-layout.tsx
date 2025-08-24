@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -65,6 +66,9 @@ export function ChatLayout() {
     const savedWallpaper = localStorage.getItem("useWallpaper");
     if (savedWallpaper) {
       setUseWallpaper(savedWallpaper === "true");
+    } else {
+      // Default wallpaper to on
+      setUseWallpaper(true);
     }
 
     const savedOptions = localStorage.getItem("wallpaperOptions");
@@ -113,6 +117,7 @@ export function ChatLayout() {
         wallpaperRef.current = null;
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useWallpaper]);
   
   useEffect(() => {
@@ -144,17 +149,18 @@ export function ChatLayout() {
         // Revert to saved or default light-mode options
         const savedOptions = localStorage.getItem("wallpaperOptions");
         if (savedOptions) {
-          return JSON.parse(savedOptions);
+          const parsed = JSON.parse(savedOptions);
+          // ensure mask is false and opacity is restored for light mode
+          parsed.pattern.mask = false;
+          return parsed;
         }
         // Fallback to initial defaults if nothing is saved
         return {
           ...currentOptions,
           pattern: {
-            image: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/paris.svg',
-            size: '420px',
-            opacity: 1,
-            blur: 0,
-            mask: false
+            ...currentOptions.pattern!,
+            mask: false,
+            opacity: 1
           }
         };
       }
@@ -232,16 +238,16 @@ export function ChatLayout() {
 
   return (
     <>
-      <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10 pointer-events-none" />
-      <SettingsPanel
-        isOpen={isSettingsOpen}
-        onOpenChange={setIsSettingsOpen}
-        useWallpaper={useWallpaper}
-        onUseWallpaperChange={setUseWallpaper}
-        wallpaperOptions={wallpaperOptions}
-        onWallpaperOptionsChange={setWallpaperOptions}
-      />
+      <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10" />
       <div className="relative flex flex-col h-full bg-transparent transition-colors duration-300">
+        <SettingsPanel
+          isOpen={isSettingsOpen}
+          onOpenChange={setIsSettingsOpen}
+          useWallpaper={useWallpaper}
+          onUseWallpaperChange={setUseWallpaper}
+          wallpaperOptions={wallpaperOptions}
+          onWallpaperOptionsChange={setWallpaperOptions}
+        />
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-gradient-to-br from-blue-500 to-purple-600">
@@ -278,7 +284,7 @@ export function ChatLayout() {
         </main>
 
         <footer className="border-t backdrop-blur-sm sticky bottom-0">
-          <div className="max-w-3xl mx-auto py-3">
+          <div className="max-w-3xl mx-auto">
             <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
           </div>
         </footer>

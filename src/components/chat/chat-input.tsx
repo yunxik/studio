@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,11 +7,13 @@ import * as z from "zod";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { SendHorizontal } from "lucide-react";
+import { Plus, SendHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CameraIcon } from "../icons/camera";
+import { StickerIcon } from "../icons/sticker";
 
 const formSchema = z.object({
-  message: z.string().min(1, { message: "Message cannot be empty." }),
+  message: z.string(),
 });
 
 type FormSchema = z.infer<typeof formSchema>;
@@ -29,6 +32,9 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
   });
 
   function onSubmit(data: FormSchema) {
+    if (!data.message.trim()) {
+      return;
+    }
     onSendMessage(data.message);
     form.reset();
   }
@@ -37,34 +43,70 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex items-center gap-3 p-3"
+        className="flex items-center gap-2 md:gap-4 p-2"
         autoComplete="off"
       >
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className="group rounded-full w-10 h-10 md:w-12 md:h-12 shrink-0"
+          aria-label="Open camera"
+        >
+          <div className="rounded-full p-0.5 bg-gradient-to-br from-purple-500 via-red-500 to-yellow-500">
+            <div className="p-1.5 bg-background rounded-full">
+              <CameraIcon className="h-5 w-5 md:h-6 md:w-6 text-foreground/80 group-hover:text-foreground transition" />
+            </div>
+          </div>
+        </Button>
+
         <FormField
           control={form.control}
           name="message"
           render={({ field }) => (
-            <FormItem className="flex-1">
+            <FormItem className="flex-1 relative">
               <FormControl>
                 <Input
-                  placeholder="Type a message..."
-                  className="rounded-full h-12 px-5 bg-background border-border/80 focus-visible:ring-primary/50"
+                  placeholder="有什么想聊的吗"
+                  className="rounded-full h-11 md:h-12 px-5 pr-12 w-full bg-muted border-none focus-visible:ring-1 focus-visible:ring-primary/50 text-base"
                   {...field}
                   disabled={isLoading}
                 />
               </FormControl>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full"
+                aria-label="Open stickers"
+              >
+                <StickerIcon className="w-6 h-6" />
+              </Button>
             </FormItem>
           )}
         />
-        <Button 
-          type="submit" 
-          size="icon" 
-          className="group rounded-full w-12 h-12 shrink-0 bg-gradient-to-br from-primary to-accent text-white shadow-lg hover:shadow-primary/50 transition-shadow disabled:shadow-none disabled:opacity-50"
-          disabled={isLoading || !form.watch("message")}
-          aria-label="Send message"
-        >
-          <SendHorizontal className={cn("h-6 w-6 transition-transform", isLoading ? "animate-pulse" : "group-hover:translate-x-0.5")} />
-        </Button>
+        
+        {form.watch("message") ? (
+          <Button
+            type="submit"
+            size="icon"
+            className="group rounded-full w-10 h-10 md:w-12 md:h-12 shrink-0 bg-primary text-white shadow-lg hover:shadow-primary/50 transition-shadow disabled:shadow-none disabled:opacity-50"
+            disabled={isLoading}
+            aria-label="Send message"
+          >
+            <SendHorizontal className={cn("h-5 w-5 md:h-6 md:w-6 transition-transform", isLoading ? "animate-pulse" : "group-hover:translate-x-0.5")} />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="w-10 h-10 md:w-12 md:h-12 shrink-0"
+            aria-label="More options"
+          >
+            <Plus className="h-6 w-6 md:h-7 md:w-7" />
+          </Button>
+        )}
       </form>
     </Form>
   );
