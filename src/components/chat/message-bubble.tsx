@@ -1,10 +1,10 @@
+
 "use client";
 
 import { Message } from "@/types";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Bot, User } from "lucide-react";
-import { BeatLoader } from "react-spinners"; // This is not in package.json. I'll make a simpler loader.
 
 const TypingIndicator = () => (
     <div className="flex items-center space-x-1">
