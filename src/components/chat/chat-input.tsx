@@ -56,7 +56,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
           aria-label="Open camera"
         >
           <div className="rounded-full p-0.5 bg-gradient-to-br from-purple-500 via-red-500 to-yellow-500">
-            <div className="p-1.5 bg-background rounded-full">
+            <div className="p-1.5 bg-muted rounded-full">
               <Image src={cameraIcon} alt="Camera" width={24} height={24} className="h-5 w-5 md:h-6 md:w-6" />
             </div>
           </div>
