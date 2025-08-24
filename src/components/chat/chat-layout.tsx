@@ -78,15 +78,26 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         setUserId(currentChat.userId || chatId);
       }
     }
+    
+    // Load chat history
+    const savedMessages = localStorage.getItem(`messages_${chatId}`);
+    if (savedMessages) {
+       const parsedMessages = JSON.parse(savedMessages).map((msg: any) => ({
+        ...msg,
+        date: new Date(msg.date), // Rehydrate Date objects
+      }));
+      setMessages(parsedMessages);
+    } else {
+       setMessages([
+        {
+          id: "0",
+          role: "assistant",
+          content: `Hello! I'm ${assistantName}. How can I help you today?`,
+          date: new Date(),
+        },
+      ]);
+    }
 
-    setMessages([
-      {
-        id: "0",
-        role: "assistant",
-        content: `Hello! I'm ${assistantName}. How can I help you today?`,
-        date: new Date(),
-      },
-    ]);
 
     const savedTheme = localStorage.getItem("theme") || "light";
     setTheme(savedTheme);
@@ -107,14 +118,18 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   }, [chatId]);
   
   useEffect(() => {
-    setMessages([
-      {
-        id: "0",
-        role: "assistant",
-        content: `Hello! I'm ${assistantName}. How can I help you today?`,
-        date: new Date(),
-      },
-    ]);
+    // When assistant name changes, update the initial message if it's the only one
+    if (messages.length === 1 && messages[0].id === "0") {
+       setMessages([
+        {
+          id: "0",
+          role: "assistant",
+          content: `Hello! I'm ${assistantName}. How can I help you today?`,
+          date: new Date(),
+        },
+      ]);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assistantName]);
 
   useEffect(() => {
@@ -190,6 +205,11 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+  
+  const saveMessages = (updatedMessages: Message[]) => {
+    localStorage.setItem(`messages_${chatId}`, JSON.stringify(updatedMessages));
+  };
+
 
   useEffect(() => {
     scrollToBottom();
@@ -216,7 +236,6 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     localStorage.setItem('chats', JSON.stringify(chats));
   }
 
-
   const handleSendMessage = async (text: string) => {
     if (isLoading || (!text.trim() && stagedImages.length === 0)) return;
     setIsLoading(true);
@@ -236,8 +255,8 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     setStagedImages([]);
 
     const assistantMessageId = (Date.now() + 1).toString();
-    setMessages((prev) => [
-      ...prev,
+    const updatedMessages = [
+      ...messages,
       userMessage,
       {
         id: assistantMessageId,
@@ -245,7 +264,11 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         content: "",
         date: new Date(),
       },
-    ]);
+    ];
+    
+    setMessages(updatedMessages);
+    saveMessages(updatedMessages);
+
 
     try {
       const aiResponse = await getAiChatResponse(content, userId);
@@ -264,6 +287,15 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         } else {
           clearInterval(interval);
           setIsLoading(false);
+          setMessages(prev => {
+            const finalMessages = prev.map((msg) =>
+              msg.id === assistantMessageId
+                ? { ...msg, content: aiResponse }
+                : msg
+            );
+            saveMessages(finalMessages);
+            return finalMessages;
+          });
         }
       }, 30);
 
@@ -271,13 +303,15 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       console.error("Error getting response:", error);
       const errorMessage = error.message || "Failed to get a response from the AI.";
 
-      setMessages((prev) =>
-        prev.map((msg) =>
+       setMessages(prev => {
+        const finalMessages = prev.map((msg) =>
           msg.id === assistantMessageId
             ? { ...msg, content: `Error: ${errorMessage}` }
             : msg
-        )
-      );
+        );
+        saveMessages(finalMessages);
+        return finalMessages;
+      });
 
       toast({
         variant: "destructive",
@@ -379,13 +413,13 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         <main className="flex-1 overflow-y-auto p-4 space-y-4">
           {allMessages.map((msg, index) => {
              const prevMessage = allMessages[index - 1];
-             const showTimestamp = !prevMessage || (msg.date.getTime() - prevMessage.date.getTime()) > 5 * 60 * 1000;
+             const showTimestamp = !prevMessage || (new Date(msg.date).getTime() - new Date(prevMessage.date).getTime()) > 5 * 60 * 1000;
              return (
                <div key={msg.id} className="relative group/message">
                  {showTimestamp && (
                     <div className="flex justify-center my-4">
                       <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
-                        {formatTimestamp(msg.date)}
+                        {formatTimestamp(new Date(msg.date))}
                       </span>
                     </div>
                   )}
@@ -415,3 +449,5 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     </>
   );
 }
+
+    
