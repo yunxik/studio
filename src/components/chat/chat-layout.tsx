@@ -197,17 +197,27 @@ export function ChatLayout() {
           )
         );
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error getting response:", error);
+      const isApiKeyError = error.message.includes('GEMINI_API_KEY');
+      
+      const errorMessage = isApiKeyError
+        ? "The AI is offline. Please add your `GEMINI_API_KEY` to the `.env` file in the project root and refresh the page."
+        : "Failed to get a response from the AI.";
+
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantMessage.id
+            ? { ...msg, content: `Error: ${errorMessage}` }
+            : msg
+        )
+      );
+
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to get a response from the AI.",
+        description: errorMessage,
       });
-      // Remove the empty assistant message on error
-      setMessages((prev) =>
-        prev.filter((msg) => msg.id !== assistantMessage.id)
-      );
     } finally {
       setIsLoading(false);
     }

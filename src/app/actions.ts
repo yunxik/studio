@@ -2,9 +2,12 @@
 'use server';
 
 import { chat } from '@/ai/flows/chat';
-import { StreamPart } from 'genkit';
 
 export async function getAiChatResponse(userMessage: string): Promise<ReadableStream<string>> {
+  if (!process.env.GEMINI_API_KEY && !process.env.GOOGLE_API_KEY) {
+    throw new Error('Please pass in the API key or set the GEMINI_API_KEY or GOOGLE_API_KEY environment variable in the .env file.');
+  }
+
   const stream = new ReadableStream({
     async start(controller) {
       try {
@@ -16,7 +19,7 @@ export async function getAiChatResponse(userMessage: string): Promise<ReadableSt
             controller.enqueue(chunk.text);
           }
         }
-      } catch (e) {
+      } catch (e: any) {
         console.error('Error during AI chat response streaming', e);
         controller.error(e);
       } finally {
