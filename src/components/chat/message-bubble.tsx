@@ -34,18 +34,15 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           {isUser ? <User className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
         </AvatarFallback>
       </Avatar>
-      <div className={cn("flex flex-col gap-1", isUser ? 'items-end' : 'items-start')}>
-        <div
-          className={cn(
-            "rounded-2xl px-4 py-2.5 text-sm leading-6 shadow-sm",
-            isUser
-              ? "bg-accent text-accent-foreground rounded-br-none"
-              : "bg-card text-card-foreground rounded-bl-none"
-          )}
-        >
-          {isTyping ? <TypingIndicator /> : <p className="whitespace-pre-wrap">{message.content}</p>}
-        </div>
-        {message.timestamp && <p className="text-xs text-muted-foreground">{message.timestamp}</p>}
+      <div
+        className={cn(
+          "rounded-3xl px-4 py-2.5 text-sm leading-6 shadow-sm",
+          isUser
+            ? "bg-accent text-accent-foreground"
+            : "bg-card text-card-foreground"
+        )}
+      >
+        {isTyping ? <TypingIndicator /> : <p className="whitespace-pre-wrap">{message.content}</p>}
       </div>
     </div>
   );

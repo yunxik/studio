@@ -13,6 +13,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { SettingsPanel } from "./settings-panel";
 
+// Function to format the date into a timestamp string
+const formatTimestamp = (date: Date) => {
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 export function ChatLayout() {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -52,10 +60,7 @@ export function ChatLayout() {
         id: "0",
         role: "assistant",
         content: "Hello! I'm GradientChat. How can I help you today?",
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
+        date: new Date(),
       },
     ]);
 
@@ -183,17 +188,14 @@ export function ChatLayout() {
       id: Date.now().toString(),
       role: "user",
       content,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
+      date: new Date(),
     };
 
     const assistantTypingMessage: Message = {
       id: (Date.now() + 1).toString(),
       role: "assistant",
       content: "...",
-      timestamp: "",
+      date: new Date(),
     };
 
     setMessages((prev) => [...prev, userMessage, assistantTypingMessage]);
@@ -212,10 +214,7 @@ export function ChatLayout() {
             ? {
                 ...msg,
                 content: fullResponse,
-                timestamp: new Date().toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }),
+                date: new Date(),
               }
             : msg
         )
@@ -239,7 +238,7 @@ export function ChatLayout() {
   return (
     <>
       <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10" />
-      <div className="relative flex flex-col h-full bg-transparent transition-colors duration-300">
+      <div className="relative flex flex-col h-full bg-transparent transition-colors duration-300 w-full max-w-4xl border rounded-lg shadow-lg">
         <SettingsPanel
           isOpen={isSettingsOpen}
           onOpenChange={setIsSettingsOpen}
@@ -276,10 +275,23 @@ export function ChatLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 space-y-6">
-          {messages.map((msg) => (
-            <MessageBubble key={msg.id} message={msg} />
-          ))}
+        <main className="flex-1 overflow-y-auto p-4 space-y-4">
+          {messages.map((msg, index) => {
+             const prevMessage = messages[index - 1];
+             const showTimestamp = !prevMessage || (msg.date.getTime() - prevMessage.date.getTime()) > 5 * 60 * 1000;
+             return (
+               <div key={msg.id}>
+                 {showTimestamp && (
+                    <div className="flex justify-center my-4">
+                      <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
+                        {formatTimestamp(msg.date)}
+                      </span>
+                    </div>
+                  )}
+                 <MessageBubble message={msg} />
+               </div>
+             )
+          })}
           <div ref={messagesEndRef} />
         </main>
 
