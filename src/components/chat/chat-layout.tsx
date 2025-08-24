@@ -69,32 +69,16 @@ export function ChatLayout() {
     document.documentElement.classList.toggle("dark", savedTheme === "dark");
 
     const savedWallpaper = localStorage.getItem("useWallpaper");
-    if (savedWallpaper) {
-      setUseWallpaper(savedWallpaper === "true");
-    } else {
-      // Default wallpaper to on
-      setUseWallpaper(true);
-    }
+    setUseWallpaper(savedWallpaper ? savedWallpaper === "true" : true);
+
 
     const savedOptions = localStorage.getItem("wallpaperOptions");
-    if (savedOptions) {
-        const parsedOptions = JSON.parse(savedOptions);
-        if (savedTheme === 'dark') {
-            parsedOptions.pattern.mask = true;
-            parsedOptions.pattern.opacity = 0.4;
-        }
-        setWallpaperOptions(parsedOptions);
-    } else if (savedTheme === 'dark') {
-        // Apply dark mode settings to initial default state if no options are saved
-        setWallpaperOptions(prev => ({
-            ...prev,
-            pattern: {
-                ...prev.pattern!,
-                mask: true,
-                opacity: 0.4,
-            }
-        }));
+    const initialOptions = savedOptions ? JSON.parse(savedOptions) : wallpaperOptions;
+    if (savedTheme === 'dark') {
+      initialOptions.pattern.mask = true;
+      initialOptions.pattern.opacity = 0.4;
     }
+    setWallpaperOptions(initialOptions);
 
   }, []);
 
@@ -110,8 +94,6 @@ export function ChatLayout() {
     }
     
     localStorage.setItem("useWallpaper", String(useWallpaper));
-    
-    // Only save options if not in dark mode to preserve user's light-mode opacity
     if (theme === 'light') {
        localStorage.setItem("wallpaperOptions", JSON.stringify(wallpaperOptions));
     }
@@ -151,15 +133,12 @@ export function ChatLayout() {
         newPattern.mask = true;
         newPattern.opacity = 0.4;
       } else {
-        // Revert to saved or default light-mode options
         const savedOptions = localStorage.getItem("wallpaperOptions");
         if (savedOptions) {
           const parsed = JSON.parse(savedOptions);
-          // ensure mask is false and opacity is restored for light mode
           parsed.pattern.mask = false;
           return parsed;
         }
-        // Fallback to initial defaults if nothing is saved
         return {
           ...currentOptions,
           pattern: {
@@ -191,34 +170,27 @@ export function ChatLayout() {
       date: new Date(),
     };
 
-    const assistantTypingMessage: Message = {
+    const assistantMessage: Message = {
       id: (Date.now() + 1).toString(),
       role: "assistant",
-      content: "...",
+      content: "", // Start with empty content for streaming
       date: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage, assistantTypingMessage]);
+    setMessages((prev) => [...prev, userMessage, assistantMessage]);
 
     try {
-      const fullResponse = await getAiChatResponse(content);
+      const stream = await getAiChatResponse(content);
 
-      if (typeof fullResponse !== "string") {
-        console.error("Unexpected response type from AI:", fullResponse);
-        throw new Error("Invalid response from AI");
+      for await (const chunk of stream) {
+        setMessages((prevMessages) =>
+          prevMessages.map((msg) =>
+            msg.id === assistantMessage.id
+              ? { ...msg, content: msg.content + chunk }
+              : msg
+          )
+        );
       }
-
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === assistantTypingMessage.id
-            ? {
-                ...msg,
-                content: fullResponse,
-                date: new Date(),
-              }
-            : msg
-        )
-      );
     } catch (error) {
       console.error("Error getting response:", error);
       toast({
@@ -226,9 +198,9 @@ export function ChatLayout() {
         title: "Error",
         description: "Failed to get a response from the AI.",
       });
-      // Remove the "typing" message on error
+      // Remove the empty assistant message on error
       setMessages((prev) =>
-        prev.filter((msg) => msg.id !== assistantTypingMessage.id)
+        prev.filter((msg) => msg.id !== assistantMessage.id)
       );
     } finally {
       setIsLoading(false);
