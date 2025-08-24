@@ -97,11 +97,11 @@ export function ChatInput({ onSendMessage, isLoading, onStageImages, hasStagedIm
             type="button"
             size="icon"
             variant="ghost"
-            className="group rounded-full w-10 h-10 md:w-12 md:h-12 shrink-0 p-0"
+            className="group rounded-full w-12 h-12 md:w-14 md:h-14 shrink-0 p-0"
             aria-label="Open camera"
             onClick={handleCameraClick}
             >
-            <Image src={cameraIcon} alt="Camera" width={32} height={32} className="w-8 h-8" />
+            <Image src={cameraIcon} alt="Camera" width={40} height={40} className="w-10 h-10" />
             </Button>
 
             <FormField
