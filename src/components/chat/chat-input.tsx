@@ -101,7 +101,7 @@ export function ChatInput({ onSendMessage, isLoading, onStageImages, hasStagedIm
             aria-label="Open camera"
             onClick={handleCameraClick}
             >
-            <Image src={cameraIcon} alt="Camera" width={28} height={28} className="w-7 h-7" />
+            <Image src={cameraIcon} alt="Camera" width={32} height={32} className="w-8 h-8" />
             </Button>
 
             <FormField
