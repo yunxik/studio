@@ -52,14 +52,10 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
           type="button"
           size="icon"
           variant="ghost"
-          className="group rounded-full w-10 h-10 md:w-12 md:h-12 shrink-0"
+          className="group rounded-full w-10 h-10 md:w-12 md:h-12 shrink-0 p-0"
           aria-label="Open camera"
         >
-          <div className="rounded-full p-0.5 bg-gradient-to-br from-purple-500 via-red-500 to-yellow-500">
-            <div className="p-1.5 bg-muted rounded-full">
-              <Image src={cameraIcon} alt="Camera" width={24} height={24} className="h-5 w-5 md:h-6 md:w-6" />
-            </div>
-          </div>
+          <Image src={cameraIcon} alt="Camera" width={48} height={48} className="h-10 w-10 md:h-12 md:w-12" />
         </Button>
 
         <FormField
