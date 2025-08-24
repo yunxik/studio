@@ -8,11 +8,11 @@ import Image from "next/image";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, SendHorizontal, X } from "lucide-react";
+import { Plus, SendHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import stickerIcon from "@/logo/sticker.png";
 import cameraIcon from "@/logo/camera.png";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 
 const formSchema = z.object({
@@ -22,12 +22,13 @@ const formSchema = z.object({
 type FormSchema = z.infer<typeof formSchema>;
 
 interface ChatInputProps {
-  onSendMessage: (message: string, images: string[]) => void;
+  onSendMessage: (message: string) => void;
+  onStageImages: (images: string[]) => void;
   isLoading: boolean;
+  hasStagedImages: boolean;
 }
 
-export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
-  const [stagedImages, setStagedImages] = useState<string[]>([]);
+export function ChatInput({ onSendMessage, isLoading, onStageImages, hasStagedImages }: ChatInputProps) {
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -38,12 +39,11 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function onSubmit(data: FormSchema) {
-    if (!data.message.trim() && stagedImages.length === 0) {
+    if (!data.message.trim() && !hasStagedImages) {
       return;
     }
-    onSendMessage(data.message, stagedImages);
+    onSendMessage(data.message);
     form.reset();
-    setStagedImages([]);
   }
 
   const handleCameraClick = () => {
@@ -54,26 +54,27 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
     const files = event.target.files;
     if (files) {
       const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+      const dataUrls: string[] = [];
+      let filesRead = 0;
       
+      if (imageFiles.length === 0) return;
+
       imageFiles.forEach(file => {
         const reader = new FileReader();
         reader.onload = (e) => {
-          const dataUrl = e.target?.result as string;
-          setStagedImages(prev => [...prev, dataUrl]);
+          dataUrls.push(e.target?.result as string);
+          filesRead++;
+          if (filesRead === imageFiles.length) {
+            onStageImages(dataUrls);
+          }
         }
         reader.readAsDataURL(file);
       });
     }
-    // Reset file input to allow selecting the same file again
     if(fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
-
-  const removeStagedImage = (index: number) => {
-    setStagedImages(prev => prev.filter((_, i) => i !== index));
-  }
-
 
   return (
     <Form {...form}>
@@ -87,24 +88,6 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
         multiple
       />
       <div className="flex flex-col">
-        {stagedImages.length > 0 && (
-            <div className="p-2 flex flex-wrap gap-2 border-b">
-                {stagedImages.map((imgSrc, index) => (
-                    <div key={index} className="relative">
-                        <Image src={imgSrc} alt={`Staged image ${index + 1}`} width={80} height={80} className="rounded-md object-cover w-20 h-20" />
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            size="icon"
-                            className="absolute -top-2 -right-2 h-5 w-5 rounded-full"
-                            onClick={() => removeStagedImage(index)}
-                        >
-                            <X className="h-3 w-3" />
-                        </Button>
-                    </div>
-                ))}
-            </div>
-        )}
         <form
             onSubmit={form.handleSubmit(onSubmit)}
             className="flex items-center gap-2 md:gap-4 p-2"
@@ -147,7 +130,7 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
             )}
             />
             
-            {form.watch("message") || stagedImages.length > 0 ? (
+            {form.watch("message") || hasStagedImages ? (
             <Button
                 type="submit"
                 size="icon"

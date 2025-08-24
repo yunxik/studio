@@ -8,7 +8,7 @@ import { Message } from "@/types";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
 import { getAiChatResponse } from "@/app/actions";
-import { Bot, Moon, Sun, Settings } from "lucide-react";
+import { Bot, Moon, Sun, Settings, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { SettingsPanel } from "./settings-panel";
@@ -37,12 +37,14 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   const [assistantAvatar, setAssistantAvatar] = useState("");
   const [userId, setUserId] = useState("0001");
 
+  const [stagedImages, setStagedImages] = useState<Message[]>([]);
+
   const [wallpaperOptions, setWallpaperOptions] = useState<TWallpaperOptions>({
     colors: [
-      '#fbd9e6',
-      '#fb9ae5',
+      '#a2b4ff',
       '#d5f7ff',
-      '#73caff'
+      '#fb9ae5',
+      '#fbd9e6',
     ],
     pattern: {
       image: 'https://raw.githubusercontent.com/crashmax-dev/twallpaper/master/website/public/patterns/paris.svg',
@@ -191,7 +193,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, stagedImages]);
   
   const updateChatInStorage = (key: string, value: any) => {
     const savedChats = localStorage.getItem('chats') || '[]';
@@ -215,20 +217,24 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   }
 
 
-  const handleSendMessage = async (text: string, images: string[]) => {
+  const handleSendMessage = async (text: string) => {
+    if (isLoading || (!text.trim() && stagedImages.length === 0)) return;
     setIsLoading(true);
 
-    const imageAttachments = images.map(img => `[IN_IMG_ATTACHMENT]${img}[/IN_IMG_ATTACHMENT]`).join('');
+    const allImageUrls = stagedImages.flatMap(msg => msg.images || []);
+    const imageAttachments = allImageUrls.map(img => `[IN_IMG_ATTACHMENT]${img}[/IN_IMG_ATTACHMENT]`).join('');
     const content = `${imageAttachments}${text}`;
     
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
       content: text,
-      images: images,
+      images: allImageUrls,
       date: new Date(),
     };
     
+    setStagedImages([]);
+
     const assistantMessageId = (Date.now() + 1).toString();
     setMessages((prev) => [
       ...prev,
@@ -259,7 +265,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
           clearInterval(interval);
           setIsLoading(false);
         }
-      }, 30); // Adjust typing speed here (in ms)
+      }, 30);
 
     } catch (error: any) {
       console.error("Error getting response:", error);
@@ -282,6 +288,22 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     }
   };
 
+  const handleStageImages = (images: string[]) => {
+    const newStagedMessages: Message[] = images.map(imgSrc => ({
+      id: `staged-${Date.now()}-${Math.random()}`,
+      role: 'user',
+      content: '',
+      images: [imgSrc],
+      date: new Date(),
+      isStaged: true,
+    }));
+    setStagedImages(prev => [...prev, ...newStagedMessages]);
+  };
+
+  const removeStagedImage = (id: string) => {
+    setStagedImages(prev => prev.filter(msg => msg.id !== id));
+  };
+
 
   const handleAvatarChange = (file: File, type: 'user' | 'assistant') => {
     const reader = new FileReader();
@@ -297,6 +319,8 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     }
     reader.readAsDataURL(file);
   }
+
+  const allMessages = [...messages, ...stagedImages];
 
   return (
     <>
@@ -353,11 +377,11 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 space-y-4">
-          {messages.map((msg, index) => {
-             const prevMessage = messages[index - 1];
+          {allMessages.map((msg, index) => {
+             const prevMessage = allMessages[index - 1];
              const showTimestamp = !prevMessage || (msg.date.getTime() - prevMessage.date.getTime()) > 5 * 60 * 1000;
              return (
-               <div key={msg.id}>
+               <div key={msg.id} className="relative group/message">
                  {showTimestamp && (
                     <div className="flex justify-center my-4">
                       <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
@@ -366,6 +390,16 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
                     </div>
                   )}
                  <MessageBubble message={msg} userAvatar={userAvatar} assistantAvatar={assistantAvatar}/>
+                 {msg.isStaged && (
+                   <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-1/2 -translate-y-1/2 right-12 h-6 w-6 rounded-full opacity-0 group-hover/message:opacity-100 transition-opacity"
+                      onClick={() => removeStagedImage(msg.id)}
+                   >
+                      <X className="h-4 w-4" />
+                   </Button>
+                 )}
                </div>
              )
           })}
@@ -374,7 +408,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
 
         <footer className="border-t backdrop-blur-sm sticky bottom-0">
           <div className="max-w-3xl mx-auto">
-            <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} />
+            <ChatInput onSendMessage={handleSendMessage} isLoading={isLoading} onStageImages={handleStageImages} hasStagedImages={stagedImages.length > 0} />
           </div>
         </footer>
       </div>

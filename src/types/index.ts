@@ -5,6 +5,7 @@ export interface Message {
   content: string;
   date: Date;
   images?: string[]; // Array of data URLs for the images
+  isStaged?: boolean;
 }
 
 export interface Chat {

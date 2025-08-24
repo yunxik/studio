@@ -32,7 +32,8 @@ export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageB
     <div
       className={cn(
         "flex items-end gap-3 w-full max-w-[80%] md:max-w-[70%] animate-in fade-in-20 slide-in-from-bottom-4 duration-300 ease-out",
-        isUser ? "ml-auto flex-row-reverse" : "mr-auto flex-row"
+        isUser ? "ml-auto flex-row-reverse" : "mr-auto flex-row",
+        message.isStaged && "opacity-80"
       )}
     >
       <Avatar className="h-8 w-8 border bg-background shrink-0">
