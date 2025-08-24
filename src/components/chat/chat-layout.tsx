@@ -181,8 +181,14 @@ export function ChatLayout() {
 
     try {
       const stream = await getAiChatResponse(content);
-
-      for await (const chunk of stream) {
+      const reader = stream.getReader();
+      const decoder = new TextDecoder();
+      
+      let done = false;
+      while (!done) {
+        const { value, done: readerDone } = await reader.read();
+        done = readerDone;
+        const chunk = decoder.decode(value, { stream: true });
         setMessages((prevMessages) =>
           prevMessages.map((msg) =>
             msg.id === assistantMessage.id

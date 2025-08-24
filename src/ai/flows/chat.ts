@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A simple chat flow that streams responses.
+ * @fileOverview A simple chat flow that returns a streaming response.
  */
 
 import {ai} from '@/ai/genkit';
@@ -14,20 +14,14 @@ export const chat = ai.defineFlow(
   {
     name: 'chat',
     inputSchema: chatInputSchema,
-    outputSchema: z.string(),
-    stream: true,
+    outputSchema: z.any(), // The response will be a stream
   },
-  async ({userMessage}, stream) => {
-    const llmResponse = await ai.generate({
+  async ({userMessage}) => {
+    // Generate the streaming response
+    return ai.generate({
       prompt: userMessage,
       model: 'googleai/gemini-2.0-flash',
       stream: true,
     });
-
-    for await (const chunk of llmResponse.stream()) {
-      stream.chunk(chunk.text);
-    }
-    
-    return await llmResponse.text();
   }
 );
