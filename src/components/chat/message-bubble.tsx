@@ -7,7 +7,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Bot, User } from "lucide-react";
 
 const TypingIndicator = () => (
-    <div className="flex items-center space-x-1 p-1">
+    <div className="flex items-center space-x-2 p-1">
+        <span className="text-sm">Typing</span>
         <span className="h-1.5 w-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.3s]"></span>
         <span className="h-1.5 w-1.5 bg-current rounded-full animate-bounce [animation-delay:-0.15s]"></span>
         <span className="h-1.5 w-1.5 bg-current rounded-full animate-bounce"></span>
