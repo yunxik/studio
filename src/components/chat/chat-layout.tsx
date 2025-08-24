@@ -173,7 +173,40 @@ export function ChatLayout() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = async (content: string) => {
+  const handleSendMessage = async (message: string | File) => {
+    if (typeof message === 'string') {
+      await handleSendTextMessage(message);
+    } else {
+      await handleSendImageMessage(message);
+    }
+  };
+
+  const handleSendImageMessage = async (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const userMessage: Message = {
+        id: Date.now().toString(),
+        role: "user",
+        content: `Image: ${file.name}`,
+        date: new Date(),
+        image: e.target?.result as string,
+      };
+      setMessages((prev) => [...prev, userMessage]);
+      // Placeholder for AI response to image
+      setTimeout(() => {
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: "I've received the image. I'm not yet equipped to analyze images, but thanks for sharing!",
+          date: new Date(),
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+      }, 1000);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  const handleSendTextMessage = async (content: string) => {
     setIsLoading(true);
 
     const userMessage: Message = {

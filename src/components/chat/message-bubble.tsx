@@ -5,6 +5,7 @@ import { Message } from "@/types";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Bot, User } from "lucide-react";
+import Image from 'next/image';
 
 const TypingIndicator = () => (
     <div className="flex items-center space-x-2 p-1">
@@ -44,12 +45,23 @@ export function MessageBubble({ message, userAvatar, assistantAvatar }: MessageB
       <div
         className={cn(
           "rounded-3xl px-4 py-2.5 text-sm leading-6 shadow-sm",
+           message.image ? "p-0 bg-transparent shadow-none" : "",
           isUser
             ? "bg-accent text-accent-foreground"
             : "bg-card text-card-foreground"
         )}
       >
-        {isTyping ? <TypingIndicator /> : <p className="whitespace-pre-wrap">{message.content}</p>}
+        {isTyping ? <TypingIndicator /> : (
+            message.image ? (
+                <Image
+                    src={message.image}
+                    alt="Uploaded image"
+                    width={300}
+                    height={300}
+                    className="rounded-2xl object-cover max-w-full h-auto"
+                />
+            ) : <p className="whitespace-pre-wrap">{message.content}</p>
+        )}
       </div>
     </div>
   );

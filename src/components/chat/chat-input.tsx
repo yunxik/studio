@@ -8,10 +8,10 @@ import Image from "next/image";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus, SendHorizontal } from "lucide-react";
+import { Plus, SendHorizontal, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
-import cameraIcon from "@/logo/camera.png";
 import stickerIcon from "@/logo/sticker.png";
+import { useRef } from "react";
 
 
 const formSchema = z.object({
@@ -21,7 +21,7 @@ const formSchema = z.object({
 type FormSchema = z.infer<typeof formSchema>;
 
 interface ChatInputProps {
-  onSendMessage: (message: string) => void;
+  onSendMessage: (message: string | File) => void;
   isLoading: boolean;
 }
 
@@ -33,6 +33,8 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
     },
   });
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   function onSubmit(data: FormSchema) {
     if (!data.message.trim()) {
       return;
@@ -41,8 +43,28 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
     form.reset();
   }
 
+  const handleCameraClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      onSendMessage(file);
+    }
+  };
+
+
   return (
     <Form {...form}>
+       <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="hidden"
+        accept="image/*"
+        capture="environment"
+      />
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="flex items-center gap-2 md:gap-4 p-2"
@@ -54,8 +76,9 @@ export function ChatInput({ onSendMessage, isLoading }: ChatInputProps) {
           variant="ghost"
           className="group rounded-full w-10 h-10 md:w-12 md:h-12 shrink-0 p-0"
           aria-label="Open camera"
+          onClick={handleCameraClick}
         >
-          <Image src={cameraIcon} alt="Camera" width={48} height={48} className="h-10 w-10 md:h-12 md:w-12" />
+          <Camera className="h-6 w-6 text-muted-foreground" />
         </Button>
 
         <FormField
