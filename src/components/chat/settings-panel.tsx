@@ -110,10 +110,7 @@ export function SettingsPanel({
 
   const saveAndApplyOptions = (newOptions: TWallpaperOptions) => {
     onWallpaperOptionsChange(newOptions);
-    // Only save light-theme compatible options to localStorage
-    if (document.documentElement.classList.contains('light')) {
-       localStorage.setItem("wallpaperOptions", JSON.stringify(newOptions));
-    }
+    localStorage.setItem("wallpaperOptions", JSON.stringify(newOptions));
   };
 
   const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
