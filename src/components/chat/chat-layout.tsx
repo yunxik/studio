@@ -135,12 +135,14 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     setUseWallpaper(savedWallpaper ? savedWallpaper === "true" : true);
     
     const savedOptions = localStorage.getItem("wallpaperOptions");
-    const initialOptions = savedOptions ? JSON.parse(savedOptions) : wallpaperOptions;
-    if (savedTheme === 'dark') {
-      initialOptions.pattern.mask = true;
-      initialOptions.pattern.opacity = 0.4;
+    if (savedOptions) {
+      const initialOptions = JSON.parse(savedOptions);
+      if (savedTheme === 'dark') {
+        initialOptions.pattern.mask = true;
+        initialOptions.pattern.opacity = 0.4;
+      }
+      setWallpaperOptions(initialOptions);
     }
-    setWallpaperOptions(initialOptions);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, loadMessages]);
@@ -162,9 +164,6 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     }
     
     localStorage.setItem("useWallpaper", String(useWallpaper));
-    if (theme === 'light') {
-       localStorage.setItem("wallpaperOptions", JSON.stringify(wallpaperOptions));
-    }
 
     return () => {
       if (wallpaperRef.current) {
@@ -198,15 +197,16 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     setWallpaperOptions(currentOptions => {
       const newPattern = { ...currentOptions.pattern! };
       if (newTheme === 'dark') {
+        // When switching to dark, just override the mask/opacity for visibility
         newPattern.mask = true;
         newPattern.opacity = 0.4;
       } else {
+        // When switching to light, restore the saved light-theme compatible options
         const savedOptions = localStorage.getItem("wallpaperOptions");
         if (savedOptions) {
-          const parsed = JSON.parse(savedOptions);
-          parsed.pattern.mask = false;
-          return parsed;
+          return JSON.parse(savedOptions);
         }
+        // Fallback if nothing is saved
         return {
           ...currentOptions,
           pattern: {

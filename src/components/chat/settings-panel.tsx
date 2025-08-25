@@ -108,12 +108,17 @@ export function SettingsPanel({
   const userAvatarInputRef = useRef<HTMLInputElement>(null);
   const assistantAvatarInputRef = useRef<HTMLInputElement>(null);
 
-  const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
-    const newOptions = { ...wallpaperOptions, [key]: value };
+  const saveAndApplyOptions = (newOptions: TWallpaperOptions) => {
     onWallpaperOptionsChange(newOptions);
+    // Only save light-theme compatible options to localStorage
     if (document.documentElement.classList.contains('light')) {
        localStorage.setItem("wallpaperOptions", JSON.stringify(newOptions));
     }
+  };
+
+  const handleOptionChange = <K extends keyof TWallpaperOptions>(key: K, value: TWallpaperOptions[K]) => {
+    const newOptions = { ...wallpaperOptions, [key]: value };
+    saveAndApplyOptions(newOptions);
   };
   
   const handlePatternOptionChange = <K extends keyof PatternOptions>(key: K, value: PatternOptions[K]) => {
