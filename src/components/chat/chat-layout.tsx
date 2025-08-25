@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { SettingsPanel } from "./settings-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "../ui/scroll-area";
 
 // Function to format the date into a timestamp string
 const formatTimestamp = (date: Date) => {
@@ -401,35 +402,37 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 space-y-4">
-          {allMessages.map((msg, index) => {
-             const prevMessage = allMessages[index - 1];
-             const showTimestamp = !prevMessage || (new Date(msg.date).getTime() - new Date(prevMessage.date).getTime()) > 5 * 60 * 1000;
-             return (
-               <div key={msg.id} className="relative group/message">
-                 {showTimestamp && (
-                    <div className="flex justify-center my-4">
-                      <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
-                        {formatTimestamp(new Date(msg.date))}
-                      </span>
-                    </div>
+        <ScrollArea className="flex-1">
+          <div className="p-4 space-y-4">
+            {allMessages.map((msg, index) => {
+              const prevMessage = allMessages[index - 1];
+              const showTimestamp = !prevMessage || (new Date(msg.date).getTime() - new Date(prevMessage.date).getTime()) > 5 * 60 * 1000;
+              return (
+                <div key={msg.id} className="relative group/message">
+                  {showTimestamp && (
+                      <div className="flex justify-center my-4">
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
+                          {formatTimestamp(new Date(msg.date))}
+                        </span>
+                      </div>
+                    )}
+                  <MessageBubble message={msg} userAvatar={userAvatar} assistantAvatar={assistantAvatar}/>
+                  {msg.isStaged && (
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-1/2 -translate-y-1/2 right-12 h-6 w-6 rounded-full opacity-0 group-hover/message:opacity-100 transition-opacity"
+                        onClick={() => removeStagedImage(msg.id)}
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
                   )}
-                 <MessageBubble message={msg} userAvatar={userAvatar} assistantAvatar={assistantAvatar}/>
-                 {msg.isStaged && (
-                   <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-1/2 -translate-y-1/2 right-12 h-6 w-6 rounded-full opacity-0 group-hover/message:opacity-100 transition-opacity"
-                      onClick={() => removeStagedImage(msg.id)}
-                   >
-                      <X className="h-4 w-4" />
-                   </Button>
-                 )}
-               </div>
-             )
-          })}
-          <div ref={messagesEndRef} />
-        </main>
+                </div>
+              )
+            })}
+            <div ref={messagesEndRef} />
+          </div>
+        </ScrollArea>
 
         <footer className="border-t backdrop-blur-sm sticky bottom-0">
           <div className="max-w-3xl mx-auto">
