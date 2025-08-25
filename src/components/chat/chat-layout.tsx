@@ -303,18 +303,24 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       const interval = setInterval(() => {
         if (currentText.length < aiResponse.length) {
           currentText += aiResponse[currentText.length];
-          const streamingMessages = allMessages.map(msg => 
-            msg.id === assistantMessageId ? {...msg, content: currentText} : msg
-          );
-          setMessages(streamingMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
+           setAllMessages(prevMessages => {
+             const streamingMessages = prevMessages.map(msg => 
+              msg.id === assistantMessageId ? {...msg, content: currentText} : msg
+            );
+            setMessages(streamingMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
+            return streamingMessages;
+          });
         } else {
           clearInterval(interval);
           setIsLoading(false);
-          const finalMessages = allMessages.map(msg => 
-            msg.id === assistantMessageId ? {...msg, content: aiResponse} : msg
-          );
-          saveMessages(finalMessages);
-          setMessages(finalMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
+          setAllMessages(prevMessages => {
+            const finalMessages = prevMessages.map(msg => 
+              msg.id === assistantMessageId ? {...msg, content: aiResponse} : msg
+            );
+            saveMessages(finalMessages);
+            setMessages(finalMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
+            return finalMessages;
+          });
         }
       }, 30);
 
@@ -322,13 +328,16 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       console.error("Error getting response:", error);
       const errorMessage = error.message || "Failed to get a response from the AI.";
 
-      const finalMessages = allMessages.map(msg =>
-        msg.id === assistantMessageId
-          ? { ...msg, content: `Error: ${errorMessage}` }
-          : msg
-      );
-      saveMessages(finalMessages);
-      setMessages(finalMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
+      setAllMessages(prevMessages => {
+        const finalMessages = prevMessages.map(msg =>
+          msg.id === assistantMessageId
+            ? { ...msg, content: `Error: ${errorMessage}` }
+            : msg
+        );
+        saveMessages(finalMessages);
+        setMessages(finalMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
+        return finalMessages;
+      });
 
       toast({
         variant: "destructive",
@@ -544,3 +553,5 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     </>
   );
 }
+
+    
