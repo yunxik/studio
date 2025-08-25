@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { SettingsPanel } from "./settings-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { cn } from "@/lib/utils";
 
 // Function to format the date into a timestamp string
 const formatTimestamp = (date: Date) => {
@@ -112,17 +113,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   }, [chatId]);
   
   useEffect(() => {
-    // When assistant name changes, update the initial message if it's the only one
-    if (messages.length === 1 && messages[0].id === "0") {
-       setMessages([
-        {
-          id: "0",
-          role: "assistant",
-          content: `Hello! I'm ${assistantName}. How can I help you today?`,
-          date: new Date(),
-        },
-      ]);
-    }
+    // When assistant name changes, do nothing to initial message if it's the only one
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assistantName]);
 
@@ -353,7 +344,10 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   return (
     <>
       <div ref={wallpaperContainerRef} className="fixed inset-0 -z-10" />
-      <div className="relative flex flex-col h-full bg-transparent transition-colors duration-300 w-full max-w-4xl border rounded-lg shadow-lg">
+      <div className={cn(
+        "relative flex flex-col h-full bg-transparent transition-colors duration-300",
+        "md:w-full md:max-w-4xl md:border md:rounded-lg md:shadow-lg"
+      )}>
         <SettingsPanel
           isOpen={isSettingsOpen}
           onOpenChange={setIsSettingsOpen}
