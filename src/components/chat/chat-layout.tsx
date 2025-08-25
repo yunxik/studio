@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect } from "react";
 import { TWallpaper } from "@/lib/twallpaper";
 import type { TWallpaperOptions } from "@/lib/twallpaper/types";
-import { Message } from "@/types";
+import { Message, ApiConfig } from "@/types";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
 import { getAiChatResponse } from "@/app/actions";
@@ -39,6 +39,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   const [userAvatar, setUserAvatar] = useState("");
   const [assistantAvatar, setAssistantAvatar] = useState("");
   const [userId, setUserId] = useState("0001");
+  const [apiConfig, setApiConfig] = useState<ApiConfig>({});
 
   const [stagedImages, setStagedImages] = useState<Message[]>([]);
 
@@ -79,6 +80,10 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
         setUserAvatar(currentChat.userAvatar || '');
         setAssistantAvatar(currentChat.assistantAvatar || '');
         setUserId(currentChat.userId || chatId);
+        setApiConfig({
+          apiUrl: currentChat.apiUrl,
+          bearerToken: currentChat.bearerToken,
+        });
       }
     }
     
@@ -257,7 +262,12 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
 
 
     try {
-      const aiResponse = await getAiChatResponse(content, userId);
+      const aiResponse = await getAiChatResponse({
+        userMessage: content, 
+        userId, 
+        apiUrl: apiConfig.apiUrl, 
+        bearerToken: apiConfig.bearerToken
+      });
       
       let currentText = "";
       const interval = setInterval(() => {
@@ -402,7 +412,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
           </div>
         </header>
 
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 no-scrollbar">
           <div className="p-4 space-y-4">
             {allMessages.map((msg, index) => {
               const prevMessage = allMessages[index - 1];

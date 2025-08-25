@@ -8,7 +8,12 @@ export interface Message {
   isStaged?: boolean;
 }
 
-export interface Chat {
+export interface ApiConfig {
+  apiUrl?: string;
+  bearerToken?: string;
+}
+
+export interface Chat extends ApiConfig {
   id: string;
   assistantName: string;
   assistantAvatar: string;
