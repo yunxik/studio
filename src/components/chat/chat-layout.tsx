@@ -1,20 +1,30 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { TWallpaper } from "@/lib/twallpaper";
 import type { TWallpaperOptions } from "@/lib/twallpaper/types";
 import { Message, ApiConfig } from "@/types";
 import { MessageBubble } from "./message-bubble";
 import { ChatInput } from "./chat-input";
 import { getAiChatResponse } from "@/app/actions";
-import { Bot, Moon, Sun, Settings, X } from "lucide-react";
+import { Bot, Moon, Sun, Settings, X, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { SettingsPanel } from "./settings-panel";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "../ui/scroll-area";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 // Function to format the date into a timestamp string
 const formatTimestamp = (date: Date) => {
@@ -24,6 +34,8 @@ const formatTimestamp = (date: Date) => {
   });
 };
 
+const MESSAGES_PER_PAGE = 20;
+
 interface ChatLayoutProps {
   chatId: string;
 }
@@ -32,8 +44,14 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [theme, setTheme] = useState("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+
+  const [allMessages, setAllMessages] = useState<Message[]>([]);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   
   const [assistantName, setAssistantName] = useState("GradientChat");
   const [userAvatar, setUserAvatar] = useState("");
@@ -68,9 +86,29 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const wallpaperRef = useRef<TWallpaper | null>(null);
   const wallpaperContainerRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const loadMessages = useCallback(() => {
+    const savedMessages = localStorage.getItem(`messages_${chatId}`);
+    if (savedMessages) {
+       const parsedMessages = JSON.parse(savedMessages).map((msg: any) => ({
+        ...msg,
+        date: new Date(msg.date),
+      }));
+      setAllMessages(parsedMessages);
+      const totalPages = Math.ceil(parsedMessages.length / MESSAGES_PER_PAGE);
+      setHasMoreMessages(totalPages > 1);
+      const initialMessages = parsedMessages.slice(-MESSAGES_PER_PAGE);
+      setMessages(initialMessages);
+      setCurrentPage(1);
+    } else {
+       setMessages([]);
+       setAllMessages([]);
+       setHasMoreMessages(false);
+    }
+  }, [chatId]);
 
   useEffect(() => {
-    // Load chat-specific data
     const savedChats = localStorage.getItem('chats');
     if (savedChats) {
       const chats = JSON.parse(savedChats);
@@ -87,18 +125,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       }
     }
     
-    // Load chat history
-    const savedMessages = localStorage.getItem(`messages_${chatId}`);
-    if (savedMessages) {
-       const parsedMessages = JSON.parse(savedMessages).map((msg: any) => ({
-        ...msg,
-        date: new Date(msg.date), // Rehydrate Date objects
-      }));
-      setMessages(parsedMessages);
-    } else {
-       setMessages([]);
-    }
-
+    loadMessages();
 
     const savedTheme = localStorage.getItem("theme") || "light";
     setTheme(savedTheme);
@@ -116,7 +143,7 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     setWallpaperOptions(initialOptions);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatId]);
+  }, [chatId, loadMessages]);
   
   useEffect(() => {
     // When assistant name changes, do nothing to initial message if it's the only one
@@ -193,17 +220,20 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     });
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+    setTimeout(() => {
+       messagesEndRef.current?.scrollIntoView({ behavior });
+    }, 100);
   };
   
   const saveMessages = (updatedMessages: Message[]) => {
+    setAllMessages(updatedMessages);
     localStorage.setItem(`messages_${chatId}`, JSON.stringify(updatedMessages));
   };
 
 
   useEffect(() => {
-    scrollToBottom();
+    scrollToBottom("auto");
   }, [messages, stagedImages]);
   
   const updateChatInStorage = (key: string, value: any) => {
@@ -214,7 +244,6 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     if (chatIndex !== -1) {
       chats[chatIndex][key] = value;
     } else {
-      // This case should ideally not happen if coming from home page
       chats.push({
         id: chatId,
         [key]: value,
@@ -245,21 +274,22 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     
     setStagedImages([]);
 
+    const newMessagesWithUser = [...allMessages, userMessage];
+    setMessages(newMessagesWithUser.slice(- (currentPage * MESSAGES_PER_PAGE)));
+
     const assistantMessageId = (Date.now() + 1).toString();
-    const updatedMessages = [
-      ...messages,
-      userMessage,
-      {
+    const newAssistantMessage: Message = {
         id: assistantMessageId,
         role: "assistant",
         content: "",
         date: new Date(),
-      },
-    ];
-    
-    setMessages(updatedMessages);
-    saveMessages(updatedMessages);
+    };
 
+    const updatedMessagesWithPlaceholder = [...newMessagesWithUser, newAssistantMessage];
+    setAllMessages(updatedMessagesWithPlaceholder); // Save with placeholder
+    setMessages(updatedMessagesWithPlaceholder.slice(- (currentPage * MESSAGES_PER_PAGE)));
+    
+    // Don't save placeholder to storage yet
 
     try {
       const aiResponse = await getAiChatResponse({
@@ -273,25 +303,18 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       const interval = setInterval(() => {
         if (currentText.length < aiResponse.length) {
           currentText += aiResponse[currentText.length];
-          setMessages((prevMessages) =>
-            prevMessages.map((msg) =>
-              msg.id === assistantMessageId
-                ? { ...msg, content: currentText }
-                : msg
-            )
+          const streamingMessages = allMessages.map(msg => 
+            msg.id === assistantMessageId ? {...msg, content: currentText} : msg
           );
+          setMessages(streamingMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
         } else {
           clearInterval(interval);
           setIsLoading(false);
-          setMessages(prev => {
-            const finalMessages = prev.map((msg) =>
-              msg.id === assistantMessageId
-                ? { ...msg, content: aiResponse }
-                : msg
-            );
-            saveMessages(finalMessages);
-            return finalMessages;
-          });
+          const finalMessages = allMessages.map(msg => 
+            msg.id === assistantMessageId ? {...msg, content: aiResponse} : msg
+          );
+          saveMessages(finalMessages);
+          setMessages(finalMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
         }
       }, 30);
 
@@ -299,15 +322,13 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
       console.error("Error getting response:", error);
       const errorMessage = error.message || "Failed to get a response from the AI.";
 
-       setMessages(prev => {
-        const finalMessages = prev.map((msg) =>
-          msg.id === assistantMessageId
-            ? { ...msg, content: `Error: ${errorMessage}` }
-            : msg
-        );
-        saveMessages(finalMessages);
-        return finalMessages;
-      });
+      const finalMessages = allMessages.map(msg =>
+        msg.id === assistantMessageId
+          ? { ...msg, content: `Error: ${errorMessage}` }
+          : msg
+      );
+      saveMessages(finalMessages);
+      setMessages(finalMessages.slice(- (currentPage * MESSAGES_PER_PAGE)));
 
       toast({
         variant: "destructive",
@@ -350,7 +371,55 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
     reader.readAsDataURL(file);
   }
 
-  const allMessages = [...messages, ...stagedImages];
+  const handleClearHistory = () => {
+    setMessages([]);
+    setAllMessages([]);
+    setStagedImages([]);
+    localStorage.removeItem(`messages_${chatId}`);
+    setIsClearDialogOpen(false);
+    toast({
+        title: "Chat history cleared.",
+        description: "Your conversation has been removed."
+    })
+  }
+
+  const handleLoadMore = () => {
+    if (!hasMoreMessages || isLoadingMore) return;
+    setIsLoadingMore(true);
+
+    setTimeout(() => {
+        const nextPage = currentPage + 1;
+        const newMessages = allMessages.slice(-(nextPage * MESSAGES_PER_PAGE));
+        const totalPages = Math.ceil(allMessages.length / MESSAGES_PER_PAGE);
+
+        setMessages(newMessages);
+        setCurrentPage(nextPage);
+        setHasMoreMessages(nextPage < totalPages);
+        setIsLoadingMore(false);
+
+        const scrollContainer = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
+        if (scrollContainer) {
+            // After loading more, keep the scroll position relative to the old top message
+            const previousTopMessageId = messages[0]?.id;
+            const previousTopElement = document.getElementById(`message-${previousTopMessageId}`);
+            if (previousTopElement) {
+                const previousScrollTop = previousTopElement.offsetTop;
+                // A slight delay to allow rendering
+                setTimeout(() => {
+                    scrollContainer.scrollTop = previousTopElement.offsetTop - previousScrollTop;
+                }, 0);
+            }
+        }
+    }, 500); // Simulate network latency
+  };
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    if (e.currentTarget.scrollTop === 0 && hasMoreMessages && !isLoadingMore) {
+        handleLoadMore();
+    }
+  }
+
+  const currentlyDisplayedMessages = [...messages, ...stagedImages];
 
   return (
     <>
@@ -380,7 +449,24 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
             setUserId(id);
             updateChatInStorage("userId", id);
           }}
+          onClearHistory={() => setIsClearDialogOpen(true)}
         />
+        <AlertDialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete your
+                    chat history for this conversation.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleClearHistory}>Continue</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+
         <header className="flex items-center justify-between p-4 border-b shrink-0 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8 border bg-background">
@@ -412,13 +498,18 @@ export function ChatLayout({ chatId }: ChatLayoutProps) {
           </div>
         </header>
 
-        <ScrollArea className="flex-1 no-scrollbar">
+        <ScrollArea className="flex-1 no-scrollbar" ref={scrollAreaRef} onScroll={handleScroll}>
           <div className="p-4 space-y-4">
-            {allMessages.map((msg, index) => {
-              const prevMessage = allMessages[index - 1];
+             {isLoadingMore && (
+                <div className="flex justify-center items-center py-4">
+                    <Loader2 className="h-6 w-6 text-muted-foreground animate-spin" />
+                </div>
+            )}
+            {currentlyDisplayedMessages.map((msg, index) => {
+              const prevMessage = currentlyDisplayedMessages[index - 1];
               const showTimestamp = !prevMessage || (new Date(msg.date).getTime() - new Date(prevMessage.date).getTime()) > 5 * 60 * 1000;
               return (
-                <div key={msg.id} className="relative group/message">
+                <div id={`message-${msg.id}`} key={msg.id} className="relative group/message">
                   {showTimestamp && (
                       <div className="flex justify-center my-4">
                         <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">

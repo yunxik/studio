@@ -23,7 +23,7 @@ import { Button } from "../ui/button";
 import { useRef } from "react";
 import Image from "next/image";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
-import { User, Bot } from "lucide-react";
+import { User, Bot, Trash2 } from "lucide-react";
 
 
 const PATTERNS = [
@@ -61,6 +61,7 @@ interface SettingsPanelProps {
   onAssistantAvatarChange: (file: File) => void;
   userId: string;
   onUserIdChange: (id: string) => void;
+  onClearHistory: () => void;
 }
 
 export function SettingsPanel({
@@ -78,6 +79,7 @@ export function SettingsPanel({
   onAssistantAvatarChange,
   userId,
   onUserIdChange,
+  onClearHistory,
 }: SettingsPanelProps) {
   const userAvatarInputRef = useRef<HTMLInputElement>(null);
   const assistantAvatarInputRef = useRef<HTMLInputElement>(null);
@@ -162,6 +164,14 @@ export function SettingsPanel({
                       </Avatar>
                       <Button variant="outline" onClick={() => userAvatarInputRef.current?.click()}>Upload Image</Button>
                     </div>
+                </div>
+
+                <div className="space-y-2 pt-4 border-t">
+                    <Label>Danger Zone</Label>
+                     <Button variant="destructive" className="w-full" onClick={onClearHistory}>
+                        <Trash2 className="mr-2 h-4 w-4"/>
+                        Clear Chat History
+                     </Button>
                 </div>
             </div>
 
